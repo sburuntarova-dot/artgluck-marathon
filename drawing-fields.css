@@ -1,0 +1,25 @@
+/* Shared drawing-field texture. Same dot size and spacing as the illustrations. */
+body #about .about-showcase::before,
+body #pstage::before,
+body #pdeck .ps-card::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background-image:radial-gradient(circle,rgba(242,227,224,.06) .6px,transparent 1px);
+ background-size:9px 9px;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
+ mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);
+ -webkit-mask-composite:source-in;mask-composite:intersect;
+ opacity:0;transition:opacity .75s ease;
+}
+body #about .about-showcase:has(.as-stage[data-phase="0"])::before,
+body #about .about-showcase:has(.as-stage[data-phase="1"])::before,
+body #pstage:has(>.ps-ink.on)::before,
+body #pdeck .ps-card:has(>.ps-ink.on)::before{opacity:1}
+
+/* The frame stays attached to its card, including while the pointer is over it. */
+body .system-panel .edge-frame i,
+body .system-panel:hover .edge-frame i:nth-child(n){
+ transform:none;border-color:rgba(241,233,230,.3);
+}
+@media(prefers-reduced-motion:reduce){
+ body #about .about-showcase::before,body #pstage::before,body #pdeck .ps-card::before{transition:none}
+}

@@ -1,0 +1,7 @@
+body #speaker .split-visual {
+  padding: clamp(18px, 2vw, 30px);
+}
+body #speaker .split-visual img {
+  width: 100%;
+  height: 100%;
+}

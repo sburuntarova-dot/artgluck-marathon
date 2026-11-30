@@ -1,0 +1,41 @@
+.vibe-build{position:relative;min-height:clamp(320px,26vw,520px);overflow:hidden;background:transparent;isolation:isolate;container-type:size}
+.vb-scene{position:absolute;left:50%;top:50%;width:min(92cqw,92cqh*600/440);aspect-ratio:600/440;transform:translate(-50%,-50%)}
+.vb-art{width:100%;height:100%;overflow:visible;font-family:inherit;fill:none}
+.vb-art path,.vb-art rect,.vb-art circle{stroke-width:1;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.vb-shell{fill:rgba(241,233,230,.045);stroke:rgba(241,233,230,.3)}
+.vb-divider{stroke:rgba(241,233,230,.12)}
+.vb-soft,.vb-selected{fill:rgba(241,233,230,.08);stroke:rgba(241,233,230,.15)}
+.vb-icon{stroke:rgba(241,233,230,.76)}
+.vb-muted-icon{stroke:rgba(241,233,230,.35)}
+.vb-status{stroke:rgba(241,233,230,.18);fill:rgba(241,233,230,.04)}
+.vb-check{stroke:rgba(241,233,230,.75)}
+.vb-label{fill:rgba(241,233,230,.82);font-size:12px}
+.vb-muted-label{fill:rgba(241,233,230,.48);font-size:10px}
+.vb-value{fill:#f1e9e6;font-size:25px;font-weight:400;letter-spacing:-.5px}
+.vb-unit{font-size:13px;fill:rgba(241,233,230,.5);letter-spacing:0}
+.vb-total{fill:rgba(241,233,230,.9);font-size:23px;letter-spacing:-.7px}
+.vb-module{fill:rgba(241,233,230,.025);stroke:rgba(241,233,230,.17);transition:fill .3s,stroke .3s}
+.vb-control{cursor:pointer;outline:none}
+.vb-control:hover .vb-module,.vb-control:focus-visible .vb-module{fill:rgba(241,233,230,.08);stroke:rgba(241,233,230,.6)}
+.vb-rail{stroke:rgba(241,233,230,.2)}
+.vb-fill{stroke:rgba(241,233,230,.8)}
+.vb-knob{fill:#f1e9e6;stroke:none;transition:cx .35s ease}
+.vb-grid{stroke:rgba(241,233,230,.07)}
+.vb-chart-line{stroke:rgba(241,233,230,.7)}
+.vb-chart-area{fill:rgba(241,233,230,.035);stroke:none}
+.vb-chart{transition:transform .5s ease}
+.vb-wire{stroke:rgba(241,233,230,.23)}
+.vb-signal{stroke:#f1e9e6;stroke-dasharray:16 110;stroke-dashoffset:20;opacity:0}
+.vb-prompt-shell{fill:rgba(65,44,37,.38);stroke:rgba(241,233,230,.36)}
+.vb-command{fill:rgba(241,233,230,.86);font-size:13px;letter-spacing:-.1px}
+.vb-send{cursor:pointer;outline:none}
+.vb-send rect{fill:rgba(241,233,230,.09);stroke:rgba(241,233,230,.25);transition:fill .25s,stroke .25s}
+.vb-send path{stroke:rgba(241,233,230,.88)}
+.vb-send:hover rect,.vb-send:focus-visible rect{fill:rgba(241,233,230,.2);stroke:rgba(241,233,230,.8)}
+.vb-part{transform-box:fill-box;transform-origin:center}
+.is-updating .vb-signal{animation:vb-deliver 1.1s ease both}
+.is-updating .vb-result .vb-module{animation:vb-highlight 1.5s ease both}
+@keyframes vb-highlight{0%,100%{stroke:rgba(241,233,230,.17);fill:rgba(241,233,230,.025)}40%{stroke:rgba(241,233,230,.58);fill:rgba(241,233,230,.075)}}
+@keyframes vb-deliver{0%{opacity:0;stroke-dashoffset:20}15%,85%{opacity:.8}100%{opacity:0;stroke-dashoffset:-100}}
+@media(max-width:600px){body .system-panel-visual.vibe-build{min-height:0;aspect-ratio:600/470}}
+@media(prefers-reduced-motion:reduce){.vibe-build *{animation:none!important;transition:none!important}}

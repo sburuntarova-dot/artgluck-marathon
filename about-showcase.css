@@ -1,0 +1,52 @@
+body #about .about-showcase{background:transparent;display:block;position:relative;container-type:size;overflow:hidden}
+.as-stage{position:absolute;width:min(calc(100cqw - 64px),calc((100cqh - 120px)*4/3));aspect-ratio:4/3;left:50%;top:calc(50% - 22px);transform:translate(-50%,-50%)}
+.as-draft,.as-photos{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .75s ease,visibility .75s ease}
+.as-draft.is-current,.as-photos.is-current{opacity:1;visibility:visible}
+.as-sketch svg{width:100%;height:100%;opacity:.85}
+.as-plan svg{width:100%;height:100%;filter:invert(1) brightness(.9)}
+.as-photos{overflow:hidden}
+.as-photos>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.as-render{clip-path:inset(0 calc(100% - var(--reveal)) 0 0);transition:clip-path 1.8s cubic-bezier(.4,0,.2,1)}
+.as-divider{position:absolute;top:0;bottom:0;left:var(--reveal);width:1px;background:rgba(241,233,230,.7);opacity:0;pointer-events:none;transition:left 1.8s cubic-bezier(.4,0,.2,1),opacity .2s ease}
+.as-divider i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:32px;height:32px;border:1px solid rgba(241,233,230,.75);border-radius:50%;background:rgba(24,14,11,.45);display:grid;place-items:center;color:#f1e9e6;font-size:15px;font-style:normal;letter-spacing:3px;padding-left:3px}
+.as-photos.has-divider .as-divider{opacity:1}
+.as-photos.is-dragging .as-render,.as-photos.is-dragging .as-divider{transition:none}
+.as-range{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize}
+.as-range:focus-visible{opacity:1;height:18px;top:auto;bottom:10px;left:5%;width:90%;accent-color:#f1e9e6}
+.as-navigation{position:absolute;bottom:32px;left:32px;right:32px;display:flex;align-items:center;justify-content:center;gap:clamp(14px,2vw,30px)}
+.as-navigation button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-width:58px;min-height:44px;padding:0;border:0;background:transparent;color:rgba(241,233,230,.43);font:inherit;font-size:12px;cursor:pointer;transition:color .3s ease}
+.as-mark{display:block;width:28px;height:2px;background:rgba(241,233,230,.22);transition:background .3s ease,width .3s ease}
+.as-navigation button[aria-pressed="true"],.as-navigation button:hover{color:#f1e9e6}
+.as-navigation button[aria-pressed="true"] .as-mark{background:#f1e9e6;width:40px}
+.as-navigation button:focus-visible{outline:1px solid #f1e9e6;outline-offset:4px}
+@media(max-width:700px){body #about .about-showcase{height:auto;min-height:0;aspect-ratio:1/1.04}.as-stage{width:calc(100cqw - 28px);top:calc(50% - 24px)}.as-navigation{left:14px;right:14px;bottom:15px;gap:13px}.as-navigation button{font-size:10px;min-width:50px;gap:7px}}
+@media(prefers-reduced-motion:reduce){.about-showcase *{transition:none!important;animation:none!important}}
+
+/* скетч — прозрачная картинка целиком */
+.as-sketch img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.8}
+/* переключатель этапов — стеклянная панель, как в иллюстрациях: скругления, тонкая светлая рамка, активный этап на светлой подложке */
+.as-navigation{left:50%;right:auto;transform:translateX(-50%);gap:4px;padding:4px;border:1px solid rgba(255,255,255,.22);border-radius:12px;
+  background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(14px) saturate(.5);backdrop-filter:blur(14px) saturate(.5);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.as-navigation button{position:relative;flex-direction:row;min-width:0;min-height:0;gap:0;padding:9px 16px 10px;border-radius:8px;overflow:hidden;
+  font-size:13px;line-height:16px;color:rgba(241,233,230,.55);transition:color .3s ease,background-color .3s ease}
+.as-navigation button:hover{color:#f1e9e6;background:rgba(255,255,255,.05)}
+.as-navigation button[aria-pressed="true"]{color:#fff;background:rgba(255,255,255,.13);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.as-mark,.as-navigation button[aria-pressed="true"] .as-mark{position:absolute;left:10px;right:10px;bottom:4px;width:auto;height:1px;background:rgba(255,255,255,.75);
+  transform:scaleX(0);transform-origin:left;opacity:0}
+.as-navigation.run button[aria-pressed="true"] .as-mark{opacity:1;animation:asrun var(--dur,3s) linear forwards}
+@keyframes asrun{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.as-lbl{position:relative}
+@media(max-width:700px){.as-navigation{left:50%;right:auto;bottom:14px;gap:2px;padding:3px;border-radius:10px}
+  .as-navigation button{padding:7px 9px 8px;font-size:11px;line-height:14px;border-radius:7px}.as-mark{left:6px;right:6px;bottom:3px}}
+.as-navigation button{white-space:nowrap;flex:none}
+/* переключатель — те же цвета и линии, что в иллюстрациях карточек: тёплый светлый (241,233,230), рамка .3, заливка .045, без теней и серого стекла */
+.as-navigation{border-color:rgba(241,233,230,.3);background:rgba(241,233,230,.045);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:12px}
+.as-navigation button{color:rgba(241,233,230,.55);font-weight:400}
+.as-navigation button:hover{color:rgba(241,233,230,.85);background:rgba(241,233,230,.04)}
+.as-navigation button[aria-pressed="true"]{color:rgba(241,233,230,.92);background:rgba(241,233,230,.07);box-shadow:inset 0 0 0 1px rgba(241,233,230,.3)}
+.as-navigation button:focus{outline:none}
+.as-navigation button:focus-visible{outline:1px solid rgba(241,233,230,.6);outline-offset:2px}
+.as-mark,.as-navigation button[aria-pressed="true"] .as-mark{background:rgba(241,233,230,.6)}
+/* панель как была; цвета — из иллюстраций (team-flow): рамка .3, заливка .045; активный этап — заливка .1, рамка .6. Без полоски снизу */
+.as-navigation button[aria-pressed="true"]{background:rgba(241,233,230,.1);box-shadow:inset 0 0 0 1px rgba(241,233,230,.6);color:rgba(241,233,230,.8)}
+.as-mark,.as-navigation button[aria-pressed="true"] .as-mark{display:none}

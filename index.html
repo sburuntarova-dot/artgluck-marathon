@@ -1,737 +1,221 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F5F5F2">
-<title>Дизайн-проект 2027 — марафон Art Glück</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="program.css?v=23">
-<style>
-/* Система по Heron (замер 1900×1027):
-   лист: поле 10 px, линии 1 px #B3B3AF;
-   раздел: линия во всю ширину → подпись (1.85vw) → заголовок → справа на 3/4 короткий абзац → линия → колонки через линии;
-   в колонке: сверху название и [0N], внизу текст. Поле внутри ячеек 1.85vw. */
-:root{
-  --sheet:#F5F5F2; --ink:#1E2124; --soft:rgba(30,33,36,.72); --mute:#B4B4B0; --line:#B3B3AF; --hair:var(--line);
-  --pen:#D23B2C;
-  --g:10px; --head:clamp(56px,3.9vw,84px);
-  --pad:clamp(18px,1.85vw,44px);      /* поле: левый край текста и картинок */
-  --cell:clamp(12px,.95vw,22px);      /* верх строки-подписи в ячейке */
-  --h1:clamp(32px,3.24vw,76px);
-  --h2:clamp(28px,2.78vw,64px);
-  --big:clamp(22px,1.85vw,44px);
-  --h6:clamp(19px,1.39vw,32px);
-  --body:clamp(15px,.93vw,21px);
-  --label:clamp(12px,.81vw,18px);
-  --small:clamp(12px,.7vw,15px);
-  --ease-out:cubic-bezier(.23,1,.32,1);
-  --display:"Geologica",system-ui,sans-serif; --text:"Geologica",system-ui,sans-serif; --hand:"Geologica",system-ui,sans-serif;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--sheet);scrollbar-color:var(--ink) var(--sheet)}
-body{background:var(--sheet);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-::selection{background:var(--pen);color:#fff}
-img{display:block;max-width:100%}
-a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;cursor:pointer;text-align:left}
-:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
-h1,h2,h3{font-family:var(--display);font-weight:500;text-wrap:balance}
-
-/* ---------- лист ---------- */
-.frame{position:fixed;inset:var(--g);border:1px solid var(--line);pointer-events:none;z-index:30}
-body::before,body::after{content:"";position:fixed;left:0;right:0;height:var(--g);background:var(--sheet);z-index:29}
-body::before{top:0}body::after{bottom:0}
-/* подложка-клетка как у Heron (их узор: линии .5px, разрыв у узлов, точки в узлах) — под картинки */
-.board{position:relative;--cellg:clamp(64px,6vw,140px)}
-/* клетка проявляется при наведении (как у Heron: слой 0 → 1 за .4s); на тач-экранах видна всегда */
-.board::before,.stage::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .4s ease;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg opacity='.24' stroke='%23B3B3AF' stroke-width='.5'%3E%3Cpath d='M.25 7V56M63.75 7V56M56 63.75H8M56 .25H8'/%3E%3C/g%3E%3Cg opacity='.24' fill='%23B3B3AF'%3E%3Crect x='63' width='1' height='1'/%3E%3Crect x='63' y='63' width='1' height='1'/%3E%3Crect width='1' height='1'/%3E%3Crect y='63' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E");background-size:clamp(44px,3.3vw,72px) clamp(44px,3.3vw,72px);background-position:center}  /* мельче клетка → тоньше линия */
-/* крестики появляются и исчезают вместе с клеткой */
-.board .plus{opacity:0;transition:opacity .4s ease}
-@media (hover:hover) and (pointer:fine){.board:hover::before,.what .col:hover .board::before,.stage:hover::before,.board:hover .plus,.what .col:hover .board .plus{opacity:1}}
-@media (hover:none){.board::before,.stage::before,.board .plus{opacity:1}}
-.board>.plus{z-index:2}
-/* крестики на подложке — того же цвета, что и линии клетки */
-.board .plus{background:linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}
-.board>.plus.tl{left:14px;top:14px}.board>.plus.tr{right:14px;top:14px;left:auto}.board>.plus.bl{left:14px;bottom:14px;top:auto}.board>.plus.br{right:14px;bottom:14px;left:auto;top:auto}
-/* зерно бумаги поверх всего листа: точка .5px через 4px, 16 % */
-.grain{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:.16;background-image:radial-gradient(#aaa99e .5px,transparent .6px);background-size:4px 4px}
-.wrap{position:relative;z-index:1;margin:0 calc(var(--g) + 1px)}
-.g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
-
-/* ---------- шапка ---------- */
-.top{position:fixed;z-index:31;top:calc(var(--g) + 1px);left:calc(var(--g) + 1px);right:calc(var(--g) + 1px);height:var(--head);
-  background:var(--sheet);border-bottom:1px solid var(--line);transition:transform .45s var(--ease-out)}
-.top.hide{transform:translateY(calc(-100% - var(--g) - 2px))}
-.top .logo{grid-column:1/7;display:flex;align-items:center;padding:0 var(--pad)}
-.top .logo svg{height:clamp(22px,1.45vw,32px);width:auto;color:var(--ink)}
-.top nav{grid-column:7/13;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.top nav a{position:relative;border-left:1px solid var(--line);padding:.7vw;font-size:var(--small);color:var(--soft);transition:color .2s ease,background-color .2s ease}
-.top nav a::after{content:"";position:absolute;right:.7vw;bottom:.7vw;width:6px;height:6px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;opacity:.6}
-.top nav a.reg{color:var(--pen)}
-.top nav a.reg::after{content:"→";width:auto;height:auto;border:0;opacity:1;font-size:clamp(16px,1vw,22px);line-height:1;transition:transform .3s var(--ease-out)}
-@media (hover:hover) and (pointer:fine){.top nav a:hover{color:var(--ink);background:rgba(30,33,36,.03)}.top nav a.reg:hover{color:var(--pen)}.top nav a.reg:hover::after{transform:translateX(4px)}}
-
-/* ---------- появления ---------- */
-.rv .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.16em 0 .1em;margin:-.16em 0 -.1em}
-.rv .w>span{display:inline-block;transform:translateY(105%);transition:transform .9s var(--ease-out)}
-.rv.in .w>span{transform:none}
-.fade{opacity:0;transform:translateY(12px);transition:opacity .6s ease,transform .8s var(--ease-out)}
-.fade.in{opacity:1;transform:none}
-
-/* ---------- раздел по Heron ---------- */
-.sec{border-top:1px solid var(--line)}
-.shead{padding:2.6vw 0;row-gap:1vw;align-items:center}  /* заголовок ровно посередине своей полосы */
-.shead>*{padding:0 var(--pad)}
-.shead .lab{grid-column:1/-1;font-size:var(--label);color:var(--soft)}
-.shead h2{grid-column:1/7;font-size:var(--h2);line-height:1;letter-spacing:-.03em}
-.shead .aside{grid-column:7/12;font-size:var(--body);line-height:1.3;color:var(--soft);padding-top:.2em}
-/* строка колонок через линии */
-.cols{display:grid;border-top:1px solid var(--line)}
-.col{position:relative;border-left:1px solid var(--line);padding:var(--cell) var(--pad) var(--pad);display:flex;flex-direction:column;min-width:0}
-.col:first-child{border-left:0}
-.col .row{display:flex;justify-content:space-between;gap:16px;font-size:var(--label);line-height:1.3}
-.col .row b{font-weight:400;color:var(--mute);flex:none}
-.col .txt{margin-top:auto;font-size:var(--body);line-height:1.3;color:var(--soft);max-width:44ch}
-/* крестик-пометка угла, как на линейках Heron */
-.plus{position:absolute;width:13px;height:13px;pointer-events:none;
-  background:linear-gradient(var(--ink),var(--ink)) 50% 0/1px 100% no-repeat,linear-gradient(var(--ink),var(--ink)) 0 50%/100% 1px no-repeat}
-.plus.tl{left:-7px;top:-7px}.plus.tr{right:-7px;top:-7px}.plus.bl{left:-7px;bottom:-7px}.plus.br{right:-7px;bottom:-7px}
-
-/* ---------- 1. первый экран ---------- */
-.hero{height:calc(100svh - 2*var(--g));min-height:600px;margin-top:var(--g);padding-top:var(--head);display:grid;grid-template-rows:minmax(0,1fr) auto}
-.hero__art{position:relative;min-height:0}
-.ruler{position:absolute;pointer-events:none;color:var(--line)}
-.ruler.h{left:var(--pad);right:var(--pad);height:9px;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px .52vw)}
-.ruler.h.t{top:.7vw}.ruler.h.b{bottom:.7vw}
-.ruler.v{top:calc(.7vw + 22px);bottom:calc(.7vw + 22px);width:9px;background:repeating-linear-gradient(0deg,currentColor 0 1px,transparent 1px .52vw)}
-.ruler.v.l{left:.7vw}.ruler.v.r{right:.7vw}
-.hero__art>.plus.tl{left:calc(.7vw - 2px);top:calc(.7vw - 2px)}.hero__art>.plus.tr{right:calc(.7vw - 2px);top:calc(.7vw - 2px)}
-.hero__art>.plus.bl{left:calc(.7vw - 2px);bottom:calc(.7vw - 2px)}.hero__art>.plus.br{right:calc(.7vw - 2px);bottom:calc(.7vw - 2px)}
-.axo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:2463/2230;
-  height:min(calc(100% - 2*1.85vw - 18px),calc((100vw - 4*var(--g))*2230/2463))}
-.axo img{width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(1.03);transition:opacity 1.2s ease .2s,transform 1.6s var(--ease-out) .2s}
-.loaded .axo img{opacity:1;transform:none}
-.sq{position:absolute;width:10px;height:10px;background:var(--pen);transform:scale(.6);opacity:0;transition:transform .5s var(--ease-out),opacity .3s ease}
-.loaded .sq{transform:none;opacity:1}
-.loaded .sq:nth-of-type(1){transition-delay:1.2s}.loaded .sq:nth-of-type(2){transition-delay:1.45s}
-.hero__bar{display:grid;grid-template-columns:58.3% minmax(0,1fr) 10%;grid-template-rows:auto auto;border-top:1px solid var(--line)}
-.hero__title{grid-row:1/3;padding:2.2vw var(--pad) var(--pad);display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
-.hero__title p{color:var(--pen);font-size:var(--small)}
-.hero h1{font-weight:600;font-size:min(var(--h1),6.2svh);line-height:1;letter-spacing:-.035em}
-.hero__text{border-left:1px solid var(--line);padding:.8vw var(--pad);min-width:0}
-.hero__text h2{font-weight:500;font-size:var(--body);line-height:1.3;letter-spacing:-.01em}
-.hero__text p{margin-top:.4em;font-size:var(--body);line-height:1.3;letter-spacing:-.01em;color:var(--soft);max-width:60ch}
-.cta-cell{position:relative;display:block;border-left:1px solid var(--line);padding:.7vw;color:var(--pen);font-size:var(--small);min-height:7.5vw;transition:background-color .25s ease,color .25s ease}
-.cta-cell span:last-child{position:absolute;right:.7vw;bottom:.7vw;font-size:clamp(16px,1vw,22px);line-height:1;transition:transform .3s var(--ease-out)}
-@media (hover:hover) and (pointer:fine){.cta-cell:hover{background:var(--pen);color:#fff}.cta-cell:hover span:last-child{transform:translateX(4px)}}
-.cta-cell:active{transform:scale(.98)}
-.marquee{grid-column:2/4;border-top:1px solid var(--line);border-left:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:.6vw 0;font-size:var(--small);color:var(--soft)}
-.marquee__in{display:inline-flex;animation:mq 46s linear infinite}
-.marquee__in span{padding:0 1.1vw;display:inline-flex;align-items:center;gap:1.1vw}
-.marquee__in span::after{content:"";width:6px;height:6px;border:1px solid var(--soft);border-radius:50%}
-@keyframes mq{to{transform:translateX(-50%)}}
-
-/* ---------- закреплённые сцены ---------- */
-.scene{position:relative}
-.pin{position:sticky;top:var(--g);height:calc(100svh - 2*var(--g));overflow:hidden}
-
-/* ---------- 2. о марафоне — как вступление Heron: слева картинка, справа текст проявляется по словам ---------- */
-.about{height:420svh}
-.about .pin{display:grid;grid-template-columns:1fr 1fr;background:var(--sheet)}
-.about__art{position:relative;min-height:0}
-.about__frame{position:absolute;inset:calc(var(--pad) + 6px)}
-.about__frame>img,.about__frame>div{position:absolute;inset:0;width:100%;height:100%}
-.about__frame img{object-fit:contain;mix-blend-mode:multiply;transition:opacity .6s ease}
-.about__text{border-left:1px solid var(--line);padding:var(--pad);display:flex;flex-direction:column;min-height:0}
-.about__text .lab{font-size:var(--label);color:var(--soft);display:flex;justify-content:space-between}
-.about__text .lab b{font-weight:400;color:var(--mute)}
-.about__text .ttl{font-size:var(--h2);line-height:1;letter-spacing:-.03em}
-.about__say{margin-top:2.6vw;display:grid;font-family:var(--display);font-weight:500;font-size:var(--big);line-height:1.15;letter-spacing:-.025em}
-.about__say p{grid-area:1/1;opacity:0;transform:translateY(18px);filter:blur(4px);pointer-events:none;
-  transition:opacity .5s ease,transform .7s var(--ease-out),filter .5s ease}
-.about__say p.on{opacity:1;transform:none;filter:none}
-.about__step{margin-top:auto;padding-top:var(--pad);display:flex;justify-content:space-between;font-size:var(--label);color:var(--soft)}
-.about__step b{font-weight:400;color:var(--pen)}
-
-/* ---------- 3. что будет — как «проблемы» Heron: три колонки ---------- */
-.what{height:auto}  /* все три карточки сразу, без прокрутки по очереди */
-.what .pin{display:grid;grid-template-rows:auto minmax(0,1fr)}
-.what .cols{grid-template-columns:repeat(3,minmax(0,1fr));min-height:0}
-/* карточка как у Heron: подпись · пунктир · картинка · пунктир · крупный заголовок · текст внизу */
-.what .cols{grid-template-rows:auto auto minmax(0,1fr) auto auto auto}
-.what .col{padding:0;display:grid;grid-row:span 6;grid-template-rows:subgrid}  /* общие строки: всё на одном уровне во всех карточках */
-.what .col .row{padding:var(--cell) var(--pad);font-size:var(--label);color:var(--ink)}
-.dash{display:block;height:1px;flex:none;  /* штрихпунктир как у Heron: точка 1 · пробел 3 · штрих 10 · пробел, шаг 16 */
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='1' viewBox='0 0 16 1'%3E%3Cpath d='M0 .5H16' stroke='%23B3B3AF' stroke-dasharray='1 3 10 2'/%3E%3C/svg%3E") 0 0/clamp(14px,.926vw,22px) 1px repeat-x}
-.what .pic{position:relative;min-height:0}
-.what .pic img{position:absolute;inset:var(--pad);width:calc(100% - 2*var(--pad));height:calc(100% - 2*var(--pad));object-fit:contain;z-index:1}
-.what .col .t{padding:var(--pad) var(--pad) 0;font-size:var(--big);font-weight:500;line-height:1.05;letter-spacing:-.025em;max-width:20ch}
-.what .col .txt{padding:1.2vw var(--pad) var(--pad);margin-top:0}
-.what .col.on .row b{color:var(--pen)}
-
-/* ---------- 4. спикер — как «для кого» Heron: слева фото, справа строки через линии ---------- */
-/* весь блок — ровно один экран */
-.speaker{height:calc(100svh - 2*var(--g));min-height:640px;display:grid;grid-template-rows:auto minmax(0,1fr)}
-.speaker .split{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);min-height:0}
-.speaker__photo{position:relative;overflow:hidden;min-height:0}
-.speaker__photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;filter:grayscale(1);transform:scale(1.04);transition:filter 1.6s ease .3s,transform 1.8s var(--ease-out)}
-.speaker__photo.in img{filter:none;transform:none}
-.speaker__text{border-left:1px solid var(--line);display:flex;flex-direction:column}
-.speaker__text .lab{padding:var(--cell) var(--pad);display:flex;justify-content:space-between;font-size:var(--label);color:var(--soft)}
-.speaker__text .lab b{font-weight:400;color:var(--ink)}
-.quote{padding:2.6vw var(--pad) 0;font-family:var(--display);font-weight:500;font-size:var(--h2);line-height:1.04;letter-spacing:-.03em;text-wrap:balance}
-.sp-list{margin-top:auto;padding:var(--pad);display:grid;gap:.8em;max-width:60ch}
-.sp-list p{font-size:var(--body);line-height:1.4;color:var(--soft)}
-.sp-list p:first-child{color:var(--ink)}
-
-/* ---------- 5. программа (основа в program.css) ---------- */
-.program{height:650svh}
-
-/* ---------- 6. ленты ---------- */
-.ribbon .pin{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
-.ribbon .track{display:flex;align-items:flex-start;gap:var(--pad);padding:0 var(--pad) var(--pad);will-change:transform;min-height:0;container-type:size}
-.ribbon .item{flex:0 0 auto;opacity:.45;filter:grayscale(1);transition:opacity .5s ease,filter .5s ease}
-.ribbon .item.on{opacity:1;filter:none}
-.ribbon .pic{position:relative;overflow:hidden;background:#fff}
-.ribbon .pic img{width:100%;height:100%;object-fit:cover;object-position:top}
-.ribbon figcaption{display:flex;justify-content:space-between;gap:16px;padding-top:var(--cell);font-size:var(--label);line-height:1.3}
-.ribbon figcaption b{font-weight:400;color:var(--mute);flex:none}
-/* картинка занимает всю высоту ленты: ширина считается от высоты полосы */
-#gTrack .item{width:min(60vw,calc((100cqh - var(--pad) - 48px)*4/3))}
-#gTrack .pic{aspect-ratio:4/3}
-#kTrack .item{width:min(48vw,calc((100cqh - var(--pad) - 96px)*4/3))}
-#kTrack .pic{aspect-ratio:4/3}
-#kTrack figcaption{font-size:var(--h6);line-height:1.15;letter-spacing:-.015em}
-/* «Останутся»: реальный скриншот в окне на клетке — шапка, жёсткая тень, кадр крупно, красная пометка с перекрестием */
-#kTrack .pic{background:none;overflow:visible}
-#kTrack .win{position:absolute;left:50%;width:84%;top:50%;z-index:1;display:block;
-  background:#fff;border:1px solid var(--line);transform:translate(-50%,-50%) scale(.96);transition:transform .7s var(--ease-out);will-change:transform}
-#kTrack .item.on .win{transform:translate(-50%,-50%)}
-/* без нарисованного окна браузера: только сама картинка, целиком, на клетке */
-#kTrack .win{border:0!important;background:none!important}
-#kTrack .win::before{display:none!important}
-#kTrack .win__bar{display:none!important}  /* окно по форме картинки, по центру ячейки */
-/* «тень» в стиле самой рамки: второй такой же лист со сдвигом — светлая заливка как у шапки + тонкая обводка */
-#kTrack .win::before{content:"";position:absolute;inset:-1px;transform:translate(10px,10px);z-index:-1;background:#BEBEB8;border:1px solid #9C9D98}
-#kTrack .win__bar{display:flex;align-items:center;gap:10px;padding:0 12px;height:clamp(26px,1.9vw,40px);background:#E9E9E4;color:var(--ink);border-bottom:1px solid var(--line);font-size:var(--small);letter-spacing:.02em}  /* светлая шапка окна */
-#kTrack .win__bar span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#kTrack .win__bar i{width:7px;height:7px;border:1px solid currentColor;border-radius:50%;opacity:.6}
-#kTrack .win__shot{position:relative;overflow:hidden}
-#kTrack .win__shot img{display:block;width:100%;height:auto}  /* картинка целиком: окно принимает её форму, без обрезки и пустых полос */
-/* пометка: тонкие линии-прицел через весь кадр + красный крестик + красная плашка */
-.tag{position:absolute;inset:0;pointer-events:none}
-.tag::before,.tag::after{content:"";position:absolute;background:rgba(30,33,36,.35);transition:transform .7s var(--ease-out)}
-.tag::before{left:var(--tx);top:0;bottom:0;width:1px;transform:scaleY(0);transform-origin:top}
-.tag::after{top:var(--ty);left:0;right:0;height:1px;transform:scaleX(0);transform-origin:left}
-.tag b{position:absolute;left:var(--tx);top:var(--ty);transform:translate(10px,-50%);background:var(--pen);color:#fff;font-weight:400;font-size:var(--small);padding:4px 8px;white-space:nowrap;opacity:0;transition:opacity .4s ease .35s}
-.tag em{position:absolute;left:var(--tx);top:var(--ty);width:11px;height:11px;margin:-5px 0 0 -5px;opacity:0;transition:opacity .3s ease .25s;
-  background:linear-gradient(var(--pen),var(--pen)) 50% 0/1px 100% no-repeat,linear-gradient(var(--pen),var(--pen)) 0 50%/100% 1px no-repeat}
-#kTrack .item.on .tag::before,#kTrack .item.on .tag::after{transform:none}
-#kTrack .item.on .tag b,#kTrack .item.on .tag em{opacity:1}
-/* клетка под окнами в ленте видна всегда */
-/* неактивная карточка: рамка и тень остаются чёткими, сереет только картинка внутри окна */
-#kTrack .item{opacity:1;filter:none}
-#kTrack .win__shot img{filter:grayscale(1);opacity:.55;transition:filter .5s ease,opacity .5s ease,transform .7s var(--ease-out)}
-#kTrack .item.on .win__shot img{filter:none;opacity:1}
-#kTrack .item:not(.on) figcaption{color:var(--mute)}
-#kTrack .board::before{opacity:1}
-#kTrack .board .plus{display:none!important}  /* в ленте «Останутся» без крестиков */
-.ribbon .bar{display:flex;justify-content:space-between;align-items:stretch;border-top:1px solid var(--line)}
-.ribbon .bar span{display:flex;align-items:center;padding:0 var(--pad);font-size:var(--label);color:var(--soft)}
-.arrows{display:flex}
-.arrows button{width:calc(var(--head) * .8);height:calc(var(--head) * .8);display:grid;place-items:center;border-left:1px solid var(--line);font-size:clamp(16px,1vw,22px);transition:background-color .2s ease,color .2s ease}
-.arrows button:active{transform:scale(.97)}
-@media (hover:hover) and (pointer:fine){.arrows button:hover{background:var(--ink);color:var(--sheet)}}
-.arrows button:disabled{color:var(--line);pointer-events:none}
-.kit-end{border-top:1px solid var(--line)}
-.kit-end .col{padding-top:var(--pad)}
-.kit-end .big{font-family:var(--display);font-weight:500;font-size:var(--big);line-height:1.12;letter-spacing:-.025em;text-wrap:balance;max-width:30ch}
-.kit-end .txt{margin-top:0}
-
-/* ---------- 7. инструменты — как «для кого» Heron: слева картинка, справа список через линии ---------- */
-.tools{height:320svh}
-.tools .pin{display:grid;grid-template-rows:auto minmax(0,1fr)}
-.tools .split{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);min-height:0}
-.tools__view{position:relative;min-height:0}
-.tools__view figure{position:absolute;inset:calc(var(--pad) + 6px);opacity:0;transition:opacity .45s ease}
-.tools__view figure.on{opacity:1}
-.tools__view img{width:100%;height:100%;object-fit:contain}
-.tools__list{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.tools__list button{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 0fr;column-gap:16px;border-top:1px solid var(--line);padding:var(--pad);color:var(--line);transition:color .35s ease,grid-template-rows .5s var(--ease-out)}
-.tools__list button:first-child{border-top:0}
-.tools__list button span{font-family:var(--display);font-weight:500;font-size:var(--h6);line-height:1.15;letter-spacing:-.015em}
-.tools__list button b{font-weight:400;font-size:var(--label);color:var(--mute)}
-.tools__list button p{grid-column:1/-1;overflow:hidden;font-size:var(--body);line-height:1.35;color:var(--soft);max-width:52ch}
-.tools__list button p::before{content:"";display:block;height:var(--cell)}
-.tools__list button.on{color:var(--ink);grid-template-rows:auto 1fr}
-.tools__list button.on b{color:var(--pen)}
-
-/* ---------- 8. как пройдёт — четыре колонки ---------- */
-.how .cols{grid-template-columns:repeat(4,minmax(0,1fr))}
-.how .col{min-height:clamp(300px,24vw,520px)}
-.how .col h3{font-size:var(--h6);line-height:1.15;letter-spacing:-.015em;max-width:14ch}
-.how .col h3,.how .col .txt{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .8s var(--ease-out)}
-.how .cols.in .col h3,.how .cols.in .col .txt{opacity:1;transform:none}
-
-/* ---------- финал ---------- */
-/* последний призыв: заголовок слева, обычная красная кнопка справа на одной линии */
-.final{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr;justify-items:start;padding:2.6vw var(--pad)}
-.final .final__btn{margin-top:1.6vw}  /* кнопка под текстом */  /* кнопка по центру заголовка, полоса как у заголовков разделов */
-.final p{grid-column:1/-1}
-.final p{font-size:var(--label);color:var(--pen);margin-bottom:1vw}
-.final h2{font-size:var(--h2);font-weight:600;line-height:1;letter-spacing:-.035em;max-width:30ch}
-.final__btn{flex:none;display:inline-flex;align-items:center;gap:12px;padding:12px 22px;background:var(--pen);color:#fff;font-size:var(--body);transition:background-color .2s ease,transform .16s ease-out}
-.final__btn span:last-child{transition:transform .3s var(--ease-out)}
-@media (hover:hover) and (pointer:fine){.final__btn:hover{background:#B9301F}.final__btn:hover span:last-child{transform:translateX(5px)}}
-.final__btn:active{transform:scale(.97)}
-/* футер по схеме сайта школы: колонки ссылок и контактов, реквизиты, огромный контурный логотип */
-.foot{border-top:1px solid var(--line)}
-.foot__cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.foot__col{padding:var(--pad);border-left:1px solid var(--line);display:grid;align-content:start;gap:10px;font-size:var(--body)}
-.foot__col:first-child{border-left:0}
-.foot__col h3{font-size:var(--label);font-weight:400;color:var(--soft);margin-bottom:6px}
-.foot__col a,.foot__col span{color:var(--ink);width:fit-content;transition:color .2s ease}
-@media (hover:hover) and (pointer:fine){.foot__col a:hover{color:var(--pen)}}
-.foot__legal{border-top:1px solid var(--line);padding:var(--cell) var(--pad);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;font-size:var(--small);color:var(--soft)}
-.foot__legal a{color:var(--soft);text-decoration:underline;text-underline-offset:3px}
-.foot__logo{border-top:1px solid var(--line);padding:var(--pad)}
-.foot__logo svg{display:block;width:100%;height:auto}
-.foot__logo svg path{fill:none!important;stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke}
-.bottom{height:var(--g)}
-
-/* ---------- телефон ---------- */
-@media (max-width:899px){
-  :root{--head:56px;--pad:18px;--cell:12px;--small:13px;--label:13px;--body:15px}
-  /* телефон: меньше линий — убираем рамку листа, зерно и внутренние разделители; блоки отделяет только линия раздела и воздух */
-  .frame,.grain{display:none}
-  body::before,body::after{display:none}
-  .wrap{margin:0}
-  .top{top:0;left:0;right:0}
-  .top.hide{transform:none}  /* шапка не прячется — на телефоне она дёргалась при прокрутке вверх */
-  /* iPhone: адресная строка Safari прозрачная и висит поверх — над шапкой сплошной фон, чтобы не просвечивал текст */
-  .top{padding-top:env(safe-area-inset-top);height:calc(var(--head) + env(safe-area-inset-top))}
-  .top::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:120px;background:var(--sheet)}
-  .hero{margin-top:0;height:100svh}
-  .pin{top:var(--head);height:calc(100svh - var(--head))}  /* под постоянной шапкой */
-  .sec{margin-top:40px;border-top:1px solid var(--ink)}
-  .what .col,.how .col,.kit-end .col,.speaker__text,.tools__list,.tools__list button,.speaker .split,.tools .split,.cols,.ribbon .bar,.about__text{border-top:0!important;border-left:0!important}
-  .what .col+.col,.how .col+.col{margin-top:8px}
-  .dash{display:none}
-  .what .col .row,.how .col .row{padding-top:20px;color:var(--soft)}
-  .g12{grid-template-columns:1fr}
-  .g12>*{grid-column:1/-1!important}
-  .top{display:grid;grid-template-columns:1fr auto}
-  .top .logo,.top nav{grid-column:auto!important}
-  .top nav{display:flex}
-  .top nav a:not(.reg){display:none}
-  .top nav a.reg{padding:0 14px;display:flex;align-items:center;gap:10px}
-  .top nav a.reg::after{position:static}
-  .top .logo svg{height:20px}
-  .hero__bar{grid-template-columns:minmax(0,1fr)}
-  .hero__title{grid-row:auto;padding:18px var(--pad)}
-  .hero h1{font-size:clamp(28px,7.6vw,36px)}
-  .hero__text{border-left:0;border-top:1px solid var(--line);padding:14px var(--pad)}
-  .hero .cta-cell{border-left:0;border-top:1px solid var(--line);min-height:52px;padding:16px var(--pad)}
-  .hero .cta-cell span:last-child{right:var(--pad);bottom:auto;top:50%;transform:translateY(-50%)}
-  .marquee{grid-column:1/-1;border-left:0;padding:10px 0}
-  .ruler.v{display:none}
-  .ruler.h{left:18px;right:18px;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 8px)}
-  .shead{padding:24px 0;row-gap:12px}
-  /* «О марафоне» на телефоне — обычный блок: готовый план и весь текст, без прилипания и пересчёта при прокрутке */
-  .about{height:auto!important}
-  .about .pin{position:static;height:auto;overflow:visible;grid-template-columns:1fr;grid-template-rows:none}
-  .about__art{height:74vw}
-  .about__say{display:grid;gap:14px}
-  .about__say p{grid-area:auto;opacity:1;transform:none;filter:none}
-  .about__step{display:none}
-  .about__text{padding-bottom:32px}
-  .about__text{border-left:0;border-top:1px solid var(--line)}
-  .about__say{margin-top:16px;font-size:18px;line-height:1.25}
-  .about__frame{inset:14px}
-  /* телефон: закреплённые сцены «Что будет», «Инструменты» и ленты — обычный поток, без прилипания (на телефоне оно трясётся) */
-  .what .pin,.tools .pin,.ribbon .pin{position:static;height:auto;overflow:visible}
-  .tools,.ribbon{height:auto!important}
-  /* подложка-клетка и крестики на телефоне не нужны — шумят */
-  .board::before,.stage::before,.board .plus{display:none}
-  /* «Что будет»: карточка целиком, как на компьютере, сверху вниз */
-  .what .cols{grid-template-columns:1fr;grid-template-rows:none}
-  .what .col{grid-row:auto;display:flex;flex-direction:column;border-left:0;border-top:1px solid var(--line)}
-  .what .col:first-child{border-top:0}
-  .what .pic{height:66vw;min-height:0}
-  .what .pic img{inset:14px;width:calc(100% - 28px);height:calc(100% - 28px)}
-  .what .col .t{font-size:22px;padding:16px var(--pad) 0;max-width:none}
-  .what .col .txt{padding:10px var(--pad) 22px;max-width:none}
-  .speaker .split,.tools .split{grid-template-columns:1fr}
-  .speaker{height:auto;min-height:0;display:block}
-  .speaker__photo{height:60svh}
-  .speaker__text,.tools__list{border-left:0;border-top:1px solid var(--line)}
-  /* «Инструменты»: сверху скриншот, ниже все четыре пункта с описанием; нажатие меняет скриншот */
-  .tools .split{grid-template-rows:none}
-  .tools__view{height:66vw}
-  .tools__view figure{inset:14px}
-  .tools__list button{padding:16px var(--pad);grid-template-rows:auto 1fr;color:var(--soft)}
-  .tools__list button.on{color:var(--ink)}
-  .tools__list button span{font-size:20px}
-  .how .cols{grid-template-columns:1fr}
-  .how .col{border-left:0;border-top:1px solid var(--line);min-height:0}
-  .how .col:first-child{border-top:0}
-  .how .col .txt{margin-top:12px}
-  .kit-end{grid-template-columns:1fr!important}
-  .kit-end .col{border-left:0;border-top:1px solid var(--line)}
-  .kit-end .col:first-child{border-top:0}
-  /* ленты: свайп пальцем с доводкой до карточки, стрелки двигают по одной */
-  .ribbon .track{overflow-x:auto;scroll-snap-type:x mandatory;transform:none!important;container-type:normal;scrollbar-width:none;padding:0 var(--pad) var(--pad);scroll-padding:0 var(--pad)}
-  .ribbon .track::-webkit-scrollbar{display:none}
-  .ribbon .item{scroll-snap-align:start}
-  #gTrack .item,#kTrack .item{width:84vw}
-  #gTrack .pic,#kTrack .pic{aspect-ratio:4/3}
-  #kTrack figcaption{font-size:18px}
-
-  .final{grid-template-columns:1fr;padding:32px var(--pad)}
-  .final__btn{justify-content:center;font-size:19px;padding:18px;margin-top:20px}
-  .foot__cols{grid-template-columns:1fr 1fr}
-  .foot__col{border-left:0!important;border-top:1px solid var(--line)}
-  .foot__col:nth-child(-n+2){border-top:0}
-  .foot__legal{flex-direction:column}
-}
-@media (prefers-reduced-motion:reduce){
-  .about__say p{transition:opacity .2s ease!important;transform:none!important;filter:none!important}
-  .rv .w>span,.fade,.axo img,.sq,.speaker__photo img,.what .col .pic,.what .col .t,.what .col .txt,.how .col h3,.how .col .txt{transition:none!important;transform:none!important;opacity:1!important}
-  .marquee__in{animation:none}
-  .top{transition:none}
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#170d0a">
+  <title>Дизайн-проект 2027 — марафон Art Glück</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="bg.css">
+  <link rel="stylesheet" href="project-flow.css">
+  <link rel="stylesheet" href="vibe-build.css">
+  <link rel="stylesheet" href="team-flow.css">
+  <link rel="stylesheet" href="about-showcase.css">
+  <link rel="stylesheet" href="drawing-fields.css">
+  <link rel="stylesheet" href="program-card-fill.css">
+  <link rel="stylesheet" href="small-fixes.css">
+  <link rel="stylesheet" href="tablet.css">
+  <link rel="stylesheet" href="speaker-inset.css">
 </head>
 <body>
-<div class="frame" aria-hidden="true"></div>
-<div class="grain" aria-hidden="true"></div>
-
-<header class="top g12" id="top">
-  <a class="logo" href="#hero" aria-label="Art Glück"><svg id="logoTop" viewBox="0 0 637 152" aria-hidden="true"></svg></a>
-  <nav>
-    <a href="#program">Программа</a>
-    <a href="#speaker">Спикер</a>
-    <a href="#result">Результат</a>
-    <a href="#reg" class="reg" data-reg>Зарегистрироваться</a>
-  </nav>
-</header>
-
-<main class="wrap">
-
-<!-- 1. ПЕРВЫЙ ЭКРАН — текст ТЗ слово в слово -->
-<section class="hero" id="hero">
-  <div class="hero__art">
-    <i class="ruler h t"></i><i class="ruler h b"></i><i class="ruler v l"></i><i class="ruler v r"></i>
-    <i class="plus tl"></i><i class="plus tr"></i><i class="plus bl"></i><i class="plus br"></i>
-    <div class="axo">
-      <img src="assets/axo.webp" width="2463" height="2230" alt="Изометрия учебной квартиры из рабочего альбома">
-      <i class="sq" style="left:30%;top:36%"></i><i class="sq" style="left:66%;top:58%"></i>
-    </div>
-  </div>
-  <div class="hero__bar">
-    <div class="hero__title">
-      <p class="fade">Марафон · 9–13 декабря</p>
-      <h1 class="rv">Дизайн-проект 2027: нейросети, агенты и вайбкодинг</h1>
-    </div>
-    <div class="hero__text">
-      <h2>Всё, что нужно знать про нейросети в 2027 году</h2>
-      <p>За 5 дней создадим команду ИИ-помощников, разработаем концепцию, визуализации, рабочую документацию, сметы и комплектацию проекта. Освоим вайбкодинг и научимся создавать собственные приложения и сервисы для работы.</p>
-    </div>
-    <a class="cta-cell" href="#reg" data-reg><span>Зарегистрироваться</span><span>→</span></a>
-    <div class="marquee" aria-hidden="true"><div class="marquee__in" id="mq"></div></div>
-  </div>
-</section>
-
-<!-- 2. О МАРАФОНЕ -->
-<section class="scene about sec" id="about">
-  <div class="pin">
-    <div class="about__art board">
-      <div class="about__frame">
-        <img id="aboutSketch" src="assets/sketch.webp" alt="Обмерный план от руки">
-        <div id="aboutPlan" aria-hidden="true"></div>
-        <i class="plus tl"></i><i class="plus tr"></i><i class="plus bl"></i><i class="plus br"></i>
+  <!-- Тёмная версия по рефу busybox.io. Все тексты — из ТЗ «Марафон Декабрь.docx» слово в слово. Картинки пока — заглушки. -->
+  <main>
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-media placeholder" role="img" aria-label="Место для изображения первого экрана"><span>МЕСТО ДЛЯ ИЗОБРАЖЕНИЯ</span></div>
+      <header class="site-header">
+        <a class="brand" href="#top" aria-label="Art Glück — наверх"><img src="logo.svg" alt="Art Glück"></a>
+        <nav class="site-nav" aria-label="Навигация"><a href="#about">О марафоне</a><a href="#program">Программа</a><a href="#speaker">Спикер</a><a href="#results">Результат</a></nav>
+        <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-menu"><span></span><span></span></button>
+        <nav class="menu-panel" id="site-menu" aria-label="Меню" hidden><a href="#about">О марафоне</a><a href="#program">Программа</a><a href="#speaker">Спикер</a><a href="#results">Результат</a></nav>
+        <a class="top-cta" href="#register">Зарегистрироваться <svg class="cta-arrow" width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true"><path d="M2 9 9 2M3.5 2H9v5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </header>
+      <div class="hero-axis" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <p>Марафон · 9–13 декабря</p>
+        <h1 id="hero-title">Дизайн-проект 2027: нейросети, агенты и вайбкодинг</h1>
       </div>
-    </div>
-    <div class="about__text">
-      <h2 class="ttl rv">О марафоне</h2>
-      <div class="about__say" id="aboutSay">
-        <p>Собрали весь наш опыт работы с нейросетями в одну пятидневную программу.</p>
-        <p>Покажем, как сегодня организована работа нашей дизайн-студии, какие задачи мы делегируем ИИ, как взаимодействуем с агентами в SketchUp, 3ds Max, Revit и Archicad. Пройдём весь процесс работы над проектом, включая документацию, расчёт стоимости и подбор оборудования и материалов.</p>
-        <p>Отдельный день посвятим вайбкодингу. Будем создавать сайты, калькуляторы, приложения и собственные сервисы, которых нам самим не хватает в ежедневной работе.</p>
+      <div class="hero-bottom">
+        <h2>Всё, что нужно знать про нейросети в 2027 году</h2>
+        <p>За 5 дней создадим команду ИИ-помощников, разработаем концепцию, визуализации, рабочую документацию, сметы и комплектацию проекта. Освоим вайбкодинг и научимся создавать собственные приложения и сервисы для работы.</p>
       </div>
-      <div class="about__step"><span id="aboutStage">Обмер от руки</span><b id="aboutCount">01 / 03</b></div>
-    </div>
-  </div>
-</section>
+      <span class="corner-mark" aria-hidden="true"></span>
+    </section>
 
-<!-- 3. ЧТО БУДЕТ НА МАРАФОНЕ -->
-<section class="scene what sec" id="what">
-  <div class="pin">
-    <div class="shead g12"><h2 class="rv">Что будет на марафоне</h2></div>
-    <div class="cols">
-      <article class="col">
-        <div class="row">ИИ-помощники</div>
-        <i class="dash"></i>
-        <div class="pic board"><img src="assets/ill/team.webp" alt="Ноутбук с ChatGPT и окна программ-помощников" loading="lazy"><i class="plus tl"></i><i class="plus tr"></i><i class="plus bl"></i><i class="plus br"></i></div>
-        <i class="dash"></i>
-        <h3 class="t">Собственная команда ИИ-помощников</h3>
-        <p class="txt">Создадим и настроим помощников под разные профессиональные задачи. Научим их работать по нашим правилам, учитывать требования проекта и стандарты оформления. Подключим агентов к компьютеру и разберём, как распределять между ними задачи и контролировать результат.</p>
+    <section class="split-section about" id="about" aria-labelledby="about-title">
+      <div class="edge-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="split-copy">
+        <h2 id="about-title">О марафоне</h2>
+        <div class="split-text">
+          <p class="lead">Собрали весь наш опыт работы с нейросетями в одну пятидневную программу.</p>
+          <p>Покажем, как сегодня организована работа нашей дизайн-студии, какие задачи мы делегируем ИИ, как взаимодействуем с агентами в SketchUp, 3ds Max, Revit и Archicad. Пройдём весь процесс работы над проектом, включая документацию, расчёт стоимости и подбор оборудования и материалов.</p>
+          <p>Отдельный день посвятим вайбкодингу. Будем создавать сайты, калькуляторы, приложения и собственные сервисы, которых нам самим не хватает в ежедневной работе.</p>
+        </div>
+      </div>
+      <div class="split-visual placeholder"><span>ИЗОБРАЖЕНИЕ</span></div>
+    </section>
+
+    <section class="statement" id="what" aria-labelledby="what-title">
+      <div class="edge-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <h2 id="what-title">Что будет на марафоне</h2>
+    </section>
+
+    <section class="systems" aria-label="Что будет на марафоне">
+      <article class="system-panel">
+        <div class="edge-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="system-panel-copy"><h3>Собственная команда ИИ-помощников</h3><p>Создадим и настроим помощников под разные профессиональные задачи. Научим их работать по нашим правилам, учитывать требования проекта и стандарты оформления. Подключим агентов к компьютеру и разберём, как распределять между ними задачи и контролировать результат.</p></div>
+<div class="system-panel-visual d2" aria-hidden="true">
+          <div class="d2-box">
+            <svg class="d2-svg" viewBox="0 0 600 440"><defs><filter id="d2glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><path class="d2-base" d="M300 220 V92 Q300 78 286 78 H140"/><path class="d2-base" d="M300 220 V92 Q300 78 314 78 H460"/><path class="d2-base" d="M300 220 H98"/><path class="d2-base" d="M300 220 H502"/><path class="d2-base" d="M300 220 V348 Q300 362 286 362 H140"/><path class="d2-base" d="M300 220 V348 Q300 362 314 362 H460"/><path class="d2-base" d="M300 220 V70"/><g filter="url(#d2glow)"><path class="d2-beam" style="--i:0" data-k="A" pathLength="200" d="M300 220 V92 Q300 78 286 78 H140"/><path class="d2-beam" style="--i:1" data-k="Rv" pathLength="200" d="M300 220 V92 Q300 78 314 78 H460"/><path class="d2-beam" style="--i:2" data-k="Sk" pathLength="200" d="M300 220 H98"/><path class="d2-beam" style="--i:3" data-k="D" pathLength="200" d="M300 220 H502"/><path class="d2-beam" style="--i:4" data-k="V" pathLength="200" d="M300 220 V348 Q300 362 286 362 H140"/><path class="d2-beam" style="--i:5" data-k="Mx" pathLength="200" d="M300 220 V348 Q300 362 314 362 H460"/><path class="d2-beam" style="--i:6" data-k="Ac" pathLength="200" d="M300 220 V70"/></g><path class="d2-beam" style="--i:0" data-k="A" pathLength="200" d="M300 220 V92 Q300 78 286 78 H140"/><path class="d2-beam" style="--i:1" data-k="Rv" pathLength="200" d="M300 220 V92 Q300 78 314 78 H460"/><path class="d2-beam" style="--i:2" data-k="Sk" pathLength="200" d="M300 220 H98"/><path class="d2-beam" style="--i:3" data-k="D" pathLength="200" d="M300 220 H502"/><path class="d2-beam" style="--i:4" data-k="V" pathLength="200" d="M300 220 V348 Q300 362 286 362 H140"/><path class="d2-beam" style="--i:5" data-k="Mx" pathLength="200" d="M300 220 V348 Q300 362 314 362 H460"/><path class="d2-beam" style="--i:6" data-k="Ac" pathLength="200" d="M300 220 V70"/></svg>
+            <div class="d2-hub" style="left:50%;top:50%"><span>ИИ</span></div>
+            <div class="d2-tile d2-tile--agent" data-k="A" style="left:18.667%;top:17.727%;--i:0"><span class="d2-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h14M5 19V9l7-5 7 5v10M9 19v-5h6v5"/></svg></span><i>Архитектор</i></div><div class="d2-tile" data-k="Rv" style="left:81.333%;top:17.727%;--i:1"><span class="d2-ico"><b>Rv</b></span><i>Revit</i></div><div class="d2-tile" data-k="Sk" style="left:11.667%;top:50.000%;--i:2"><span class="d2-ico"><b>Sk</b></span><i>SketchUp</i></div><div class="d2-tile d2-tile--agent" data-k="D" style="left:88.333%;top:50.000%;--i:3"><span class="d2-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3M4 12a2 2 0 0 1 4 0v2h8v-2a2 2 0 0 1 4 0v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM7 17v2M17 17v2"/></svg></span><i>Дизайнер</i></div><div class="d2-tile d2-tile--agent" data-k="V" style="left:18.667%;top:82.273%;--i:4"><span class="d2-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3v10H4z"/><circle cx="12" cy="13" r="3.2"/></svg></span><i>Визуализатор</i></div><div class="d2-tile" data-k="Mx" style="left:81.333%;top:82.273%;--i:5"><span class="d2-ico"><b>3ds</b></span><i>3ds Max</i></div><div class="d2-tile" data-k="Ac" style="left:50.000%;top:9.545%;--i:6"><span class="d2-ico"><b>Ac</b></span><i>Archicad</i></div>
+          </div>
+        </div>
       </article>
-      <article class="col">
-        <div class="row">Дизайн-проект</div>
-        <i class="dash"></i>
-        <div class="pic board"><img src="assets/ill/project.webp" alt="Комната: слева каркас 3D-модели, справа готовый интерьер" loading="lazy"><i class="plus tl"></i><i class="plus tr"></i><i class="plus bl"></i><i class="plus br"></i></div>
-        <i class="dash"></i>
-        <h3 class="t">Весь дизайн-проект с нейросетями</h3>
-        <p class="txt">Пройдём все основные этапы проектирования: от разработки концепции и визуализаций до BIM-модели, рабочего альбома, чертежей мебели, смет и комплектации. Покажем, как нейросети взаимодействуют с профессиональными программами, помогают вносить изменения, искать ошибки и сокращать время на подготовку документации.</p>
+      <article class="system-panel">
+        <div class="edge-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="system-panel-copy"><h3>Весь дизайн-проект с нейросетями</h3><p>Пройдём все основные этапы проектирования: от разработки концепции и визуализаций до BIM-модели, рабочего альбома, чертежей мебели, смет и комплектации. Покажем, как нейросети взаимодействуют с профессиональными программами, помогают вносить изменения, искать ошибки и сокращать время на подготовку документации.</p></div>
+        <div class="system-panel-visual placeholder"><span>ИЗОБРАЖЕНИЕ</span></div>
       </article>
-      <article class="col">
-        <div class="row">Вайбкодинг</div>
-        <i class="dash"></i>
-        <div class="pic board"><img src="assets/ill/apps.webp?v=2" alt="Сайт собирается из частей над окном браузера" loading="lazy"><i class="plus tl"></i><i class="plus tr"></i><i class="plus bl"></i><i class="plus br"></i></div>
-        <i class="dash"></i>
-        <h3 class="t">Свои приложения и сервисы</h3>
-        <p class="txt">Создадим инструменты, за разработкой которых раньше пришлось бы обращаться к программистам. Сайт собственной студии, калькулятор стоимости проекта, сервис для комплектации, приложение для работы с заказчиками — будем учиться создавать продукты под свои рабочие потребности с помощью ИИ.</p>
+      <article class="system-panel">
+        <div class="edge-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="system-panel-copy"><h3>Свои приложения и сервисы</h3><p>Создадим инструменты, за разработкой которых раньше пришлось бы обращаться к программистам. Сайт собственной студии, калькулятор стоимости проекта, сервис для комплектации, приложение для работы с заказчиками — будем учиться создавать продукты под свои рабочие потребности с помощью ИИ.</p></div>
+        <div class="system-panel-visual placeholder"><span>ИЗОБРАЖЕНИЕ</span></div>
       </article>
-    </div>
-  </div>
-</section>
+    </section>
 
-<!-- 4. СПИКЕР -->
-<section class="speaker sec" id="speaker">
-  <div class="shead g12"><h2 class="rv">Спикер</h2></div>
-  <div class="split">
-    <div class="speaker__photo" id="photo"><img src="assets/roman.webp" width="1100" height="1521" alt="Роман Моргач" loading="lazy"></div>
-    <div class="speaker__text">
-      <div class="lab"><b>Роман Моргач</b><span>Art Glück</span></div>
-      <p class="quote rv">«Нейросети уже стали частью нашей студии. Покажу, как мы с ними работаем».</p>
-      <div class="sp-list">
-        <p>Я — Роман Моргач, основатель Art Glück, дизайнер и архитектор.</p>
-        <p>В нашей студии мы используем ИИ на разных этапах проектирования, создаём собственных помощников, подключаем агентов к профессиональным программам и разрабатываем приложения под свои задачи.</p>
-        <p>На марафоне поделюсь нашими наработками и покажу, как внедрить их в свою практику.</p>
+    <section class="speaker split-section" id="speaker" aria-labelledby="speaker-title">
+      <div class="edge-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="split-copy">
+        <span class="tag">Спикер</span>
+        <h2 id="speaker-title">Роман Моргач</h2>
+        <div class="split-text">
+          <p class="lead">«Нейросети уже стали частью нашей студии. Покажу, как мы с ними работаем».</p>
+          <p>Я — Роман Моргач, основатель Art Glück, дизайнер и архитектор.</p>
+          <p>В нашей студии мы используем ИИ на разных этапах проектирования, создаём собственных помощников, подключаем агентов к профессиональным программам и разрабатываем приложения под свои задачи.</p>
+          <p>На марафоне поделюсь нашими наработками и покажу, как внедрить их в свою практику.</p>
+        </div>
       </div>
-    </div>
-  </div>
-</section>
+      <div class="split-visual"><img src="assets/speaker/roman-morgach-new.webp" alt="Роман Моргач" loading="lazy"></div>
+    </section>
 
-<!-- 5. ПРОГРАММА -->
-<div class="sec" id="program">
-  <div class="shead g12"><h2 class="rv">Программа марафона</h2><p class="aside">Пять дней практики, каждый из которых посвящён отдельному этапу работы. Последовательно разработаем проект, подготовим документацию, займёмся комплектацией и научимся создавать собственные инструменты для решения профессиональных задач.</p></div>
-  <section class="scene program" id="programScroll">
-    <div class="pin">
-      <ol class="sheets" id="sheets"></ol>
-      <div class="body">
-        <div class="copy" id="copy"></div>
-        <div class="stage" id="stage"></div>
+    <section class="program" id="program" aria-labelledby="program-title">
+      <div class="program-intro">
+        <h2 id="program-title">Программа марафона</h2>
+        <p>Пять дней практики, каждый из которых посвящён отдельному этапу работы. Последовательно разработаем проект, подготовим документацию, займёмся комплектацией и научимся создавать собственные инструменты для решения профессиональных задач.</p>
       </div>
-    </div>
-  </section>
-</div>
-
-<!-- 6. РЕЗУЛЬТАТ -->
-<div id="result">
-  <!-- ЗАГЛУШКА: сюда работы студентов, когда школа пришлёт -->
-  <section class="scene ribbon sec" id="gallery">
-    <div class="pin">
-      <div class="shead g12"><h2 class="rv">Результат марафона</h2><p class="aside">За пять дней вы соберёте учебный дизайн-проект, пройдёте основные этапы работы с нейросетями и создадите первые цифровые инструменты под собственные профессиональные задачи.</p></div>
-      <div class="track" id="gTrack"></div>
-      <div class="bar"><span id="gCount">01 / 08</span><div class="arrows"><button id="gPrev" aria-label="Назад">←</button><button id="gNext" aria-label="Вперёд">→</button></div></div>
-    </div>
-  </section>
-
-  <section class="scene ribbon sec" id="kit">
-    <div class="pin">
-      <div class="shead g12"><h2 class="rv">После марафона у вас останутся:</h2></div>
-      <div class="track" id="kTrack">
-        <figure class="item"><div class="pic board"><div class="win"><div class="win__bar"><span>ИИ-помощники · агент</span><i></i><i></i><i></i></div><div class="win__shot" style="--pos:30% 40%;--z:1.5"><img src="assets/p/c5-code.webp" alt="" decoding="async"><span class="tag" style="--tx:22%;--ty:18%"><em></em><b>build_scene.py</b></span></div></div><i class="plus tl"></i><i class="plus tr"></i><i class="plus bl"></i><i class="plus br"></i></div><figcaption><span>Собственная команда ИИ-помощников.</span></figcaption></figure>
-        <figure class="item"><div class="pic board"><div class="win"><div class="win__bar"><span>Скиллы · правила работы</span><i></i><i></i><i></i></div><div class="win__shot" style="--pos:78% 30%;--z:1.9"><img src="assets/p/c1-variants.webp" alt="" decoding="async"><span class="tag" style="--tx:52%;--ty:48%"><em></em><b>Вариант 2</b></span></div></div><i class="plus tl"></i><i class="plus tr"></i><i class="plus bl"></i><i class="plus br"></i></div><figcaption><span>Скиллы с профессиональными правилами работы.</span></figcaption></figure>
-        <figure class="item"><div class="pic board"><div class="win"><div class="win__bar"><span>Концепция · Midjourney</span><i></i><i></i><i></i></div><div class="win__shot" style="--pos:55% 45%;--z:1.15"><img src="assets/p/c0-midjourney.webp" alt="" decoding="async"></div></div><i class="plus tl"></i><i class="plus tr"></i><i class="plus bl"></i><i class="plus br"></i></div><figcaption><span>Концепция интерьерного проекта.</span></figcaption></figure>
-        <figure class="item"><div class="pic board"><div class="win"><div class="win__bar"><span>Визуализация · кухня-гостиная</span><i></i><i></i><i></i></div><div class="win__shot" style="--pos:50% 60%;--z:1"><img src="assets/render.webp" alt="" decoding="async"></div></div><i class="plus tl"></i><i class="plus tr"></i><i class="plus bl"></i><i class="plus br"></i></div><figcaption><span>Серия визуализаций и их постобработка.</span></figcaption></figure>
-        <figure class="item"><div class="pic board"><div class="win"><div class="win__bar"><span>Документация · альбом</span><i></i><i></i><i></i></div><div class="win__shot" style="--pos:28% 55%;--z:1.5"><img src="assets/p/sheet-r09.jpg" alt="" decoding="async"></div></div><i class="plus tl"></i><i class="plus tr"></i><i class="plus bl"></i><i class="plus br"></i></div><figcaption><span>Рабочая документация учебного проекта.</span></figcaption></figure>
-        <figure class="item"><div class="pic board"><div class="win"><div class="win__bar"><span>Revit · план расстановки</span><i></i><i></i><i></i></div><div class="win__shot" style="--pos:50% 50%;--z:1.4"><img src="assets/p/c3-revit.webp" alt="" decoding="async"></div></div><i class="plus tl"></i><i class="plus tr"></i><i class="plus bl"></i><i class="plus br"></i></div><figcaption><span>Чертежи мебели индивидуального изготовления.</span></figcaption></figure>
-        <figure class="item"><div class="pic board"><div class="win"><div class="win__bar"><span>Комплектация · освещение</span><i></i><i></i><i></i></div><div class="win__shot" style="--pos:30% 45%;--z:1.5"><img src="assets/p/c4-light.webp" alt="" decoding="async"></div></div><i class="plus tl"></i><i class="plus tr"></i><i class="plus bl"></i><i class="plus br"></i></div><figcaption><span>Таблица комплектации с подобранными товарами.</span></figcaption></figure>
-        <figure class="item"><div class="pic board"><div class="win"><div class="win__bar"><span>Сайт · вайбкодинг</span><i></i><i></i><i></i></div><div class="win__shot" style="--pos:50% 40%;--z:1"><img src="assets/vibe-site.webp" alt="" decoding="async"></div></div><i class="plus tl"></i><i class="plus tr"></i><i class="plus bl"></i><i class="plus br"></i></div><figcaption><span>Первые собственные приложения и сервисы.</span></figcaption></figure>
+      <!-- блок программы: вкладки дней, слева текст дня, справа лист (пока заглушка); на компьютере дни листаются прокруткой -->
+      <div class="pscroll" id="pscroll">
+        <div class="pboard">
+          <ol class="ptabs" id="ptabs"></ol>
+          <div class="pbody">
+            <div class="pcopy" id="pcopy"></div>
+            <div class="pstage placeholder" id="pstage"><span id="pstageLbl">ИЗОБРАЖЕНИЕ</span></div>
+          </div>
+        </div>
       </div>
-      <div class="bar"><span id="kCount">01 / 08</span><div class="arrows"><button id="kPrev" aria-label="Назад">←</button><button id="kNext" aria-label="Вперёд">→</button></div></div>
-    </div>
-  </section>
-  <div class="kit-end cols" style="grid-template-columns:58.3% minmax(0,1fr)">
-    <div class="col"><p class="big fade">Всё, что соберём за эти пять дней, станет основой для вашей работы с нейросетями в 2027 году.</p></div>
-    <div class="col"><p class="txt fade">Вы сможете адаптировать полученные инструменты под свои проекты, стандарты оформления и задачи, которые регулярно возникают в вашей работе.</p></div>
-  </div>
-</div>
+      <div class="pdeck" id="pdeck"></div>
+    </section>
 
-<!-- 7. ИНСТРУМЕНТЫ -->
-<section class="scene tools sec" id="tools">
-  <div class="pin">
-    <div class="shead g12"><h2 class="rv">Какие инструменты будем использовать</h2></div>
-    <div class="split">
-      <div class="tools__view board" id="toolView">
-        <figure class="on"><img src="assets/p/c5-code.webp" alt="Codex — скриншот"><i class="plus tl"></i><i class="plus tr"></i><i class="plus bl"></i><i class="plus br"></i></figure>
-        <figure><img src="assets/p/c0-midjourney.webp" alt="Midjourney — скриншот" loading="lazy"><i class="plus tl"></i><i class="plus tr"></i><i class="plus bl"></i><i class="plus br"></i></figure>
-        <figure><img src="assets/p/c-max.webp" alt="3ds Max — скриншот" loading="lazy"><i class="plus tl"></i><i class="plus tr"></i><i class="plus bl"></i><i class="plus br"></i></figure>
-        <figure><img src="assets/p/c3-revit.webp" alt="Revit — скриншот" loading="lazy"><i class="plus tl"></i><i class="plus tr"></i><i class="plus bl"></i><i class="plus br"></i></figure>
+    <!-- «Результат марафона»: лента работ, как в нашей светлой версии; картинки — заглушки до работ студентов от школы -->
+    <section class="kit-rib gal-rib" id="results" aria-labelledby="results-title">
+      <div class="kpin">
+        <div class="khead"><h2 id="results-title">Результат марафона</h2><p>За пять дней вы соберёте учебный дизайн-проект, пройдёте основные этапы работы с нейросетями и создадите первые цифровые инструменты под собственные профессиональные задачи.</p></div>
+        <div class="ktrack">
+            <figure class="kitem on"><div class="kpic"><img src="assets/gal/w1.webp" alt="Работа студента — заглушка" loading="lazy" decoding="async"></div></figure>
+            <figure class="kitem"><div class="kpic"><img src="assets/gal/w2.webp" alt="Работа студента — заглушка" loading="lazy" decoding="async"></div></figure>
+            <figure class="kitem"><div class="kpic"><img src="assets/gal/w3.webp" alt="Работа студента — заглушка" loading="lazy" decoding="async"></div></figure>
+            <figure class="kitem"><div class="kpic"><img src="assets/gal/w4.webp" alt="Работа студента — заглушка" loading="lazy" decoding="async"></div></figure>
+            <figure class="kitem"><div class="kpic"><img src="assets/gal/w5.webp" alt="Работа студента — заглушка" loading="lazy" decoding="async"></div></figure>
+            <figure class="kitem"><div class="kpic"><img src="assets/gal/w6.webp" alt="Работа студента — заглушка" loading="lazy" decoding="async"></div></figure>
+            <figure class="kitem"><div class="kpic"><img src="assets/gal/w7.webp" alt="Работа студента — заглушка" loading="lazy" decoding="async"></div></figure>
+            <figure class="kitem"><div class="kpic"><img src="assets/gal/w8.webp" alt="Работа студента — заглушка" loading="lazy" decoding="async"></div></figure>
+        </div>
+        <div class="kbar"><span class="kcount">01 / 08</span><div class="karrows"><button type="button" class="kprev" aria-label="Назад"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M8.5 2.5 4 7l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="knext" aria-label="Вперёд"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M5.5 2.5 10 7l-4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
       </div>
-      <div class="tools__list" id="toolList">
-        <button class="on"><span>ChatGPT и Codex</span><p>Организация работы над проектом, анализ исходных данных, создание помощников, взаимодействие с файлами и программами, выполнение профессиональных задач.</p></button>
-        <button><span>Нейросети для визуализации</span><p>Разработка концепций, генерация интерьерных изображений, работа с референсами, материалами, светом, мебелью, локальными изменениями и художественной постобработкой.</p></button>
-        <button><span>SketchUp и 3ds Max</span><p>Работа с геометрией и 3D-моделями, подготовка исходных данных для визуализации, взаимодействие с ИИ-агентами и автоматизация отдельных задач.</p></button>
-        <button><span>Revit и Archicad</span><p>Работа с BIM-моделями, чертежами, видами, развёртками, ведомостями и оформление рабочей документации с помощью ИИ.</p></button>
+    </section>
+
+    <!-- «После марафона у вас останутся»: список итогов; при наведении на строку рядом с курсором всплывает картинка (как project-showcase с 21st.dev).
+         Телефон: маленькая картинка справа в строке. -->
+    <section class="klist" id="kit" aria-labelledby="kit-title">
+      <h2 id="kit-title">После марафона у вас останутся:</h2>
+      <ul class="kl-list">
+          <li class="kl-row" data-i="0"><span class="kl-bg" aria-hidden="true"></span><span class="kl-t"><span class="kl-u">Собственная команда ИИ-помощников</span><svg class="kl-arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></span><img class="kl-thumb" src="assets/kit/c5-code.webp" alt="" loading="lazy" decoding="async"></li>
+          <li class="kl-row" data-i="1"><span class="kl-bg" aria-hidden="true"></span><span class="kl-t"><span class="kl-u">Скиллы с профессиональными правилами работы</span><svg class="kl-arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></span><img class="kl-thumb" src="assets/kit/c1-variants.webp" alt="" loading="lazy" decoding="async"></li>
+          <li class="kl-row" data-i="2"><span class="kl-bg" aria-hidden="true"></span><span class="kl-t"><span class="kl-u">Концепция интерьерного проекта</span><svg class="kl-arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></span><img class="kl-thumb" src="assets/kit/c0-midjourney.webp" alt="" loading="lazy" decoding="async"></li>
+          <li class="kl-row" data-i="3"><span class="kl-bg" aria-hidden="true"></span><span class="kl-t"><span class="kl-u">Серия визуализаций и их постобработка</span><svg class="kl-arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></span><img class="kl-thumb" src="assets/kit/render.webp" alt="" loading="lazy" decoding="async"></li>
+          <li class="kl-row" data-i="4"><span class="kl-bg" aria-hidden="true"></span><span class="kl-t"><span class="kl-u">Рабочая документация учебного проекта</span><svg class="kl-arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></span><img class="kl-thumb" src="assets/kit/sheet-r09.jpg" alt="" loading="lazy" decoding="async"></li>
+          <li class="kl-row" data-i="5"><span class="kl-bg" aria-hidden="true"></span><span class="kl-t"><span class="kl-u">Чертежи мебели индивидуального изготовления</span><svg class="kl-arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></span><img class="kl-thumb" src="assets/kit/c3-revit.webp" alt="" loading="lazy" decoding="async"></li>
+          <li class="kl-row" data-i="6"><span class="kl-bg" aria-hidden="true"></span><span class="kl-t"><span class="kl-u">Таблица комплектации с подобранными товарами</span><svg class="kl-arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></span><img class="kl-thumb" src="assets/kit/c4-light.webp" alt="" loading="lazy" decoding="async"></li>
+          <li class="kl-row" data-i="7"><span class="kl-bg" aria-hidden="true"></span><span class="kl-t"><span class="kl-u">Первые собственные приложения и сервисы</span><svg class="kl-arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></span><img class="kl-thumb" src="assets/kit/vibe-site.webp" alt="" loading="lazy" decoding="async"></li>
+      </ul>
+      <div class="kl-float" aria-hidden="true"><div class="kl-frame"><img src="assets/kit/c5-code.webp" alt="" decoding="async"><img src="assets/kit/c1-variants.webp" alt="" decoding="async"><img src="assets/kit/c0-midjourney.webp" alt="" decoding="async"><img src="assets/kit/render.webp" alt="" decoding="async"><img src="assets/kit/sheet-r09.jpg" alt="" decoding="async"><img src="assets/kit/c3-revit.webp" alt="" decoding="async"><img src="assets/kit/c4-light.webp" alt="" decoding="async"><img src="assets/kit/vibe-site.webp" alt="" decoding="async"></div></div>
+    </section>
+    <section class="results kit" aria-label="После марафона">
+      <div class="kit-end">
+        <p>Вы сможете адаптировать полученные инструменты под свои проекты, стандарты оформления и задачи, которые регулярно возникают в вашей работе.</p>
+        <p class="big">Всё, что соберём за эти пять дней, станет основой для вашей работы с нейросетями в 2027 году.</p>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<!-- 8. КАК ПРОЙДЁТ -->
-<section class="how sec" id="how">
-  <div class="shead g12"><h2 class="rv">Как пройдёт марафон</h2><p class="aside">Пять дней будем встречаться на прямых эфирах, работать над проектом, экспериментировать с инструментами и разбирать возникающие вопросы. Если не получится присутствовать на всех эфирах, вы сможете пройти марафон по записям в удобное время.</p></div>
-  <div class="cols" id="howCols">
-    <div class="col"><div class="row"><h3>Смотрите эфир или запись</h3></div><p class="txt">Подключайтесь к прямым трансляциям или изучайте материалы в записи. Возвращайтесь к отдельным этапам, повторяйте действия преподавателя и тестируйте инструменты.</p></div>
-    <div class="col"><div class="row"><h3>Повторяйте на практике</h3></div><p class="txt">Создавайте собственных помощников, работайте над учебным проектом, пробуйте автоматизировать свои задачи и разрабатывайте первые приложения.</p></div>
-    <div class="col"><div class="row"><h3>Получайте обратную связь</h3></div><p class="txt">Задавайте вопросы, обсуждайте результаты, делитесь своими экспериментами и получайте рекомендации преподавателя.</p></div>
-    <div class="col"><div class="row"><h3>Внедряйте в свою работу</h3></div><p class="txt">Используйте созданных помощников, скиллы и приложения в собственных проектах. Дополняйте их своими правилами и постепенно автоматизируйте повторяющиеся рабочие задачи.</p></div>
-  </div>
-</section>
+    <!-- «Какие инструменты будем использовать»: схема по образцу busybox (блок Solutions) — орбиты в центре,
+         четыре инструмента по углам, от каждого линия к схеме; тексты — из ТЗ -->
+    <section class="tools" id="tools" aria-labelledby="tools-title">
+      <h2 class="systems-intro" id="tools-title">Какие инструменты будем использовать</h2>
+      <div class="tgrid">
+        <article class="tcard2"><div class="tlogos"><span class="tlogo" title="ChatGPT"><img src="assets/logos/chatgpt.svg" alt="ChatGPT" width="28" height="28"></span><span class="tlogo" title="Codex"><img src="assets/logos/codex.svg" alt="Codex" width="28" height="28"></span></div><h3>ChatGPT и Codex</h3><p>Организация работы над проектом, анализ исходных данных, создание помощников, взаимодействие с файлами и программами, выполнение профессиональных задач.</p></article>
+        <article class="tcard2"><div class="tlogos"><span class="tlogo" title="Midjourney"><img src="assets/logos/midjourney.svg" alt="Midjourney" width="28" height="28"></span><span class="tlogo" title="Nano Banana"><img src="assets/logos/nanobanana.svg" alt="Nano Banana" width="28" height="28"></span></div><h3>Нейросети для визуализации</h3><p>Разработка концепций, генерация интерьерных изображений, работа с референсами, материалами, светом, мебелью, локальными изменениями и художественной постобработкой.</p></article>
+        <article class="tcard2"><div class="tlogos"><span class="tlogo" title="SketchUp"><img src="assets/logos/sketchup.svg" alt="SketchUp" width="28" height="28"></span><span class="tlogo" title="3ds Max"><img src="assets/logos/3dsmax.svg" alt="3ds Max" width="28" height="28"></span></div><h3>SketchUp и 3ds Max</h3><p>Работа с геометрией и 3D-моделями, подготовка исходных данных для визуализации, взаимодействие с ИИ-агентами и автоматизация отдельных задач.</p></article>
+        <article class="tcard2"><div class="tlogos"><span class="tlogo" title="Revit"><img src="assets/logos/revit.svg" alt="Revit" width="28" height="28"></span><span class="tlogo" title="Archicad"><img src="assets/logos/archicad.svg" alt="Archicad" width="28" height="28"></span></div><h3>Revit и Archicad</h3><p>Работа с BIM-моделями, чертежами, видами, развёртками, ведомостями и оформление рабочей документации с помощью ИИ.</p></article>
+      </div>
+    </section>
 
-<!-- ФИНАЛ: последний призыв (название и дата из ТЗ) -->
-<section class="final" id="reg">
-  <p>Марафон · 9–13 декабря</p><h2 class="rv">Дизайн-проект 2027: нейросети, агенты и вайбкодинг</h2>
-  <a class="final__btn" href="#" data-reg><span>Зарегистрироваться</span><span>→</span></a>
-</section>
+    <!-- «Как пройдёт марафон» — крутилка по образцу busybox.io; номера 01–04 и тексты — из ТЗ -->
+    <section class="how" id="how" aria-labelledby="how-title">
+      <div class="how-intro"><p>Пять дней будем встречаться на прямых эфирах, работать над проектом, экспериментировать с инструментами и разбирать возникающие вопросы.</p><p>Если не получится присутствовать на всех эфирах, вы сможете пройти марафон по записям в удобное время.</p></div>
+      <h2 class="proc__title" id="how-title">Как пройдёт<br>марафон</h2>
+      <div class="proc">
+        <div class="proc__pin">
+          <span class="proc__glow" aria-hidden="true"></span>
+          <span class="proc__border proc__border--l" aria-hidden="true"></span><span class="proc__border proc__border--r" aria-hidden="true"></span>
+          <p class="proc__label" aria-hidden="true">Как пройдёт<br>марафон</p>
+          <div class="proc__inner">
+            <div class="proc__steps">
+          <div class="pstep is-active" data-i="0"><p class="pstep__num">01</p><div class="pstep__copy"><div class="pstep__head"><span class="tag">Смотрите эфир или запись</span></div><p class="pstep__text">Подключайтесь к прямым трансляциям или изучайте материалы в записи. Возвращайтесь к отдельным этапам, повторяйте действия преподавателя и тестируйте инструменты.</p></div></div>
+          <div class="pstep" data-i="1"><p class="pstep__num">02</p><div class="pstep__copy"><div class="pstep__head"><span class="tag">Повторяйте на практике</span></div><p class="pstep__text">Создавайте собственных помощников, работайте над учебным проектом, пробуйте автоматизировать свои задачи и разрабатывайте первые приложения.</p></div></div>
+          <div class="pstep" data-i="2"><p class="pstep__num">03</p><div class="pstep__copy"><div class="pstep__head"><span class="tag">Получайте обратную связь</span></div><p class="pstep__text">Задавайте вопросы, обсуждайте результаты, делитесь своими экспериментами и получайте рекомендации преподавателя.</p></div></div>
+          <div class="pstep" data-i="3"><p class="pstep__num">04</p><div class="pstep__copy"><div class="pstep__head"><span class="tag">Внедряйте в свою работу</span></div><p class="pstep__text">Используйте созданных помощников, скиллы и приложения в собственных проектах. Дополняйте их своими правилами и постепенно автоматизируйте повторяющиеся рабочие задачи.</p></div></div>
+            </div>
+            <div class="ptl" aria-hidden="true"><div class="ptl__strip"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<!-- ФУТЕР: ссылки, контакты и реквизиты — с сайта школы artgluck.ru -->
-<footer class="foot">
-  <div class="foot__cols">
-    <nav class="foot__col"><h3>Марафон</h3><a href="#program">Программа</a><a href="#speaker">Спикер</a><a href="#result">Результат</a><a href="#reg">Регистрация</a></nav>
-    <nav class="foot__col"><h3>Школа Art Glück</h3><a href="https://artgluck.ru/o-nas/">О нас</a><a href="https://artgluck.ru/catalog/">Курсы</a><a href="https://artgluck.ru/podpiska/">Подписка</a><a href="https://artgluck.ru/blog/">Блог</a></nav>
-    <div class="foot__col"><h3>Контакты</h3><a href="mailto:support@artgluck.ru">support@artgluck.ru</a><a href="tel:+78123857393">+7 (812) 385-73-93</a><span>Санкт-Петербург, Малая Конюшенная, 10</span></div>
-    <nav class="foot__col"><h3>Соцсети</h3><a href="https://t.me/+Z9Keq4ImruM2NmYy">Telegram</a><a href="https://www.youtube.com/c/ArtGl%C3%BCck">YouTube</a><a href="https://vk.com/artgluck.education">ВКонтакте</a><a href="https://dzen.ru/artgluck">Дзен</a></nav>
-  </div>
-  <div class="foot__logo"><svg id="logoBottom" viewBox="0 0 637 152" role="img" aria-label="Art Glück"></svg></div>
-</footer>
-<div class="bottom"></div>
+    <section class="final" id="register"><span class="tag">Марафон · 9–13 декабря</span><h2>Дизайн-проект 2027: нейросети, агенты и вайбкодинг</h2><a class="final-cta" href="#" data-reg>Зарегистрироваться <svg class="cta-arrow" width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true"><path d="M2 9 9 2M3.5 2H9v5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a></section>
 
-</main>
-
-<script src="https://unpkg.com/lenis@1.1.5/dist/lenis.min.js"></script>
-<script>
-// ССЫЛКА НА РЕГИСТРАЦИЮ — вставить, когда школа пришлёт
-window.REG_URL='';
-</script>
-<script src="program.js?v=18"></script>
-<script>
-(async function(){
-  const Q=s=>document.querySelector(s), QA=s=>[...document.querySelectorAll(s)];
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), seg=(p,a,b)=>clamp((p-a)/(b-a)), ease=t=>1-Math.pow(1-t,3);
-  let G=matchMedia('(max-width:899px)').matches?56:10;  // телефон: блоки липнут под шапку 56px
-  if(window.REG_URL) QA('[data-reg]').forEach(a=>a.href=window.REG_URL);
-
-  // заголовки появляются по словам
-  QA('.rv').forEach(el=>{el.innerHTML=el.textContent.trim().split(/\s+/).map((w,i)=>`<span class="w"><span style="transition-delay:${i*40}ms">${w}</span></span>`).join(' ')});
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'});
-  QA('.rv,.fade,#photo,#howCols').forEach(el=>io.observe(el));
-  requestAnimationFrame(()=>document.body.classList.add('loaded'));
-  setTimeout(()=>QA('.hero .rv,.hero .fade').forEach(e=>e.classList.add('in')),150);
-  // шаги «как пройдёт» — по очереди
-  QA('#howCols .col').forEach((c,i)=>c.querySelectorAll('h3,.txt').forEach(e=>e.style.transitionDelay=(i*140)+'ms'));
-
-  // бегущая строка
-  const words=['ChatGPT','Codex','Midjourney','Nano Banana','Meshy','SketchUp','3ds Max','Revit','Archicad','Марафон · 9–13 декабря'];
-  const row=words.map(w=>`<span>${w}</span>`).join(''); Q('#mq').innerHTML=row+row;
-
-  // логотип
-  try{ const logo=await (await fetch('assets/logo.svg')).text();
-    const inner=logo.replace(/^[\s\S]*?<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'');
-    Q('#logoTop').innerHTML=inner; Q('#logoBottom').innerHTML=inner; }catch(e){}
-
-  // умная шапка
-  const top=Q('#top'); let lastY=scrollY;
-  function header(){ const y=scrollY; if(y>lastY+4 && y>120) top.classList.add('hide'); else if(y<lastY-4 || y<120) top.classList.remove('hide'); lastY=y; }
-
-  // высота экрана берётся «маленькая» (100svh) и меняется только при смене ширины — иначе на телефоне
-  // адресная строка при прокрутке меняет высоту, блоки пересчитываются и страница трясётся
-  const isMobile=()=>matchMedia('(max-width:899px)').matches;
-  const probe=document.createElement('div'); probe.style.cssText='position:fixed;top:0;left:0;width:1px;height:100svh;visibility:hidden;pointer-events:none'; document.body.appendChild(probe);
-  let VH=probe.offsetHeight||innerHeight;
-  const pinH=()=>isMobile()?VH-G:VH-2*G;
-  function prog(sec){ const r=sec.getBoundingClientRect(), total=sec.offsetHeight-pinH(); return clamp((G-r.top)/Math.max(1,total)); }
-
-  // ---------- О марафоне: текст проявляется по словам, слева скетч → план ----------
-  const say=QA('#aboutSay p');
-  const plan=Q('#aboutPlan');
-  plan.innerHTML=(await (await fetch('assets/plan.svg')).text());
-  const svg=plan.querySelector('svg'); svg.setAttribute('preserveAspectRatio','xMidYMid meet'); svg.style.width='100%'; svg.style.height='100%';
-  ['L-dimt','L-light','L-elec','L-heat'].forEach(id=>svg.querySelector('#'+id)?.remove());
-  const walls=[...svg.querySelectorAll('#L-walls path')];
-  const vb=svg.viewBox.baseVal, cx=vb.x+vb.width/2, cy=vb.y+vb.height/2;
-  walls.forEach((w,i)=>{const b=w.getBBox();w._d=Math.hypot(b.x+b.width/2-cx,b.y+b.height/2-cy);w._r=((i*37)%11)/11-.5});
-  const maxD=Math.max(...walls.map(w=>w._d));
-  const lines=['L-wallo','L-win','L-doors','L-dims'].flatMap(id=>[...svg.querySelectorAll('#'+id+' path')]);
-  lines.forEach(p=>{p.style.strokeDasharray='1 1';p.style.strokeDashoffset='1'});
-  const furn=svg.querySelector('#L-furn'), sketch=Q('#aboutSketch'), aCount=Q('#aboutCount'), aStage=Q('#aboutStage');
-  function aboutState(p){
-    sketch.style.opacity=(1-seg(p,.2,.36)).toFixed(3);
-    const w=seg(p,.24,.5);
-    walls.forEach(el=>{const k=clamp((w-(el._d/maxD)*.6)/.4);el.style.opacity=k.toFixed(3);el.style.transform=`translate(${((1-k)*el._r*30).toFixed(1)}px,${((1-k)*20).toFixed(1)}px)`});
-    const l=seg(p,.45,.66); lines.forEach(el=>{el.style.strokeDashoffset=String(1-ease(l));el.style.visibility=l>0?'visible':'hidden'});
-    const f=seg(p,.64,.92); furn.style.visibility=f>0?'visible':'hidden'; furn.style.clipPath=f>=1?'none':`inset(-2% ${(100-100*ease(f)).toFixed(2)}% -2% -2%)`;
-    const st=p<.24?0:p<.64?1:2;
-    aStage.textContent=['Обмер от руки','Стены и проёмы','Расстановка мебели'][st]; aCount.textContent=`0${st+1} / 03`;
-    say.forEach((x,i)=>x.classList.toggle('on',i===st));
-  }
-
-  // ---------- Что будет: колонки по очереди, во второй схема → рендер ----------
-
-  // ---------- Инструменты: по скроллу или наведению ----------
-  const tBtns=QA('#toolList button'), tFigs=QA('#toolView figure'); let tCur=0, tHover=false;
-  function tool(i){ if(i===tCur) return; tCur=i; tBtns.forEach((b,j)=>b.classList.toggle('on',j===i)); tFigs.forEach((f,j)=>f.classList.toggle('on',j===i)); }
-  tBtns.forEach((b,i)=>{b.addEventListener('mouseenter',()=>{tHover=true;tool(i)});b.addEventListener('click',()=>tool(i))});
-  Q('#toolList').addEventListener('mouseleave',()=>tHover=false);
-  function toolsState(p){ if(!tHover && !isMobile()) tool(Math.min(3,Math.floor(p*4*.999))); }
-
-  // ---------- Ленты ----------
-  Q('#gTrack').innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<figure class="item"><div class="pic"><img src="assets/g/w${n}.webp" alt="Работа студента — заглушка" loading="lazy"></div><figcaption><span>Работа студента · учебный проект</span></figcaption></figure>`).join('');
-  function ribbon(sec,track,count,prev,next){
-    const items=[...track.children]; const o={i:-1,extra:0};
-    const mark=i=>{ if(i===o.i) return; o.i=i; items.forEach((f,j)=>f.classList.toggle('on',j===i));
-        count.textContent=`${String(i+1).padStart(2,'0')} / ${String(items.length).padStart(2,'0')}`; prev.disabled=i===0; next.disabled=i===items.length-1; };
-    o.size=()=>{ o.step=items.length>1?items[1].offsetLeft-items[0].offsetLeft:0; o.i=-1;
-      if(isMobile()){ sec.style.height=''; track.style.transform=''; mark(Math.round(track.scrollLeft/Math.max(1,o.step))); return; }
-      o.max=Math.max(0,track.scrollWidth-track.clientWidth); o.extra=o.step*(items.length-1); sec.style.height=(pinH()+o.extra)+'px'; };
-    o.state=()=>{ if(isMobile()) return; const p=prog(sec); track.style.transform=`translate3d(${(-Math.min(o.max,p*o.extra)).toFixed(1)}px,0,0)`;
-      mark(Math.round(p*(items.length-1))); };
-    track.addEventListener('scroll',()=>{ if(isMobile()) mark(clamp(Math.round(track.scrollLeft/Math.max(1,o.step)),0,items.length-1)); },{passive:true});
-    const go=d=>{ const i=clamp(o.i+d,0,items.length-1);
-      if(isMobile()){ track.scrollTo({left:i*o.step,behavior:'smooth'}); return; }
-      const y=sec.getBoundingClientRect().top+scrollY-G+(sec.offsetHeight-pinH())*i/(items.length-1); scrollTo({top:y,behavior:'smooth'}); };
-    prev.addEventListener('click',()=>go(-1)); next.addEventListener('click',()=>go(1));
-    return o;
-  }
-  const R=[ribbon(Q('#gallery'),Q('#gTrack'),Q('#gCount'),Q('#gPrev'),Q('#gNext')), ribbon(Q('#kit'),Q('#kTrack'),Q('#kCount'),Q('#kPrev'),Q('#kNext'))];
-
-  // ---------- общий скролл ----------
-  const S={about:Q('#about'),tools:Q('#tools')};
-  function frame(){ ticking=false; header(); if(!isMobile()){ aboutState(prog(S.about)); toolsState(prog(S.tools)); } R.forEach(r=>r.state()); }
-  let ticking=false; function onScroll(){ if(!ticking){ ticking=true; requestAnimationFrame(frame); } }  // не чаще раза за кадр
-  // окна ленты «Останутся»: ширина под форму картинки, чтобы она влезала целиком и по ширине, и по высоте
-  function fitWins(){ QA('#kTrack .item').forEach(it=>{ const pic=it.querySelector('.pic'), win=it.querySelector('.win'), img=win.querySelector('img'), bar=win.querySelector('.win__bar');
-    if(!img.naturalWidth) return; const r=img.naturalWidth/img.naturalHeight, maxW=pic.clientWidth*.86, maxH=pic.clientHeight*.86-bar.offsetHeight;
-    win.style.width=Math.min(maxW,maxH*r)+'px'; }); }
-  QA('#kTrack img').forEach(im=>im.addEventListener('load',fitWins));
-  const sizeAll=()=>{fitWins(); R.forEach(r=>r.size()); if(isMobile()) aboutState(1); onScroll();};  // на телефоне план сразу готовый
-  sizeAll();
-  addEventListener('scroll',onScroll,{passive:true});
-  let lastW=innerWidth;
-  addEventListener('resize',()=>{ if(innerWidth===lastW) return; lastW=innerWidth; G=isMobile()?56:10; VH=probe.offsetHeight||innerHeight; sizeAll(); });
-  addEventListener('load',sizeAll);
-  if(window.Lenis && !reduce && matchMedia('(pointer:fine)').matches){ const lenis=new Lenis({lerp:.1}); const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)}; requestAnimationFrame(raf);
-    QA('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href'); if(id.length>1&&Q(id)){e.preventDefault();lenis.scrollTo(Q(id),{offset:-G})}})); }
-})();
-</script>
+    <!-- футер: ссылки и контакты с сайта школы artgluck.ru -->
+    <footer class="foot">
+      <div class="foot-cols">
+        <nav><small>Марафон</small><a href="#program">Программа</a><a href="#speaker">Спикер</a><a href="#results">Результат</a><a href="#register">Регистрация</a></nav>
+        <nav><small>Школа Art Glück</small><a href="https://artgluck.ru/o-nas/">О нас</a><a href="https://artgluck.ru/catalog/">Курсы</a><a href="https://artgluck.ru/podpiska/">Подписка</a><a href="https://artgluck.ru/blog/">Блог</a></nav>
+        <div><small>Контакты</small><a href="mailto:support@artgluck.ru">support@artgluck.ru</a><a href="tel:+78123857393">+7 (812) 385-73-93</a><span>Санкт-Петербург, Малая Конюшенная, 10</span></div>
+        <nav><small>Соцсети</small><a href="https://t.me/+Z9Keq4ImruM2NmYy">Telegram</a><a href="https://www.youtube.com/c/ArtGl%C3%BCck">YouTube</a><a href="https://vk.com/artgluck.education">ВКонтакте</a><a href="https://dzen.ru/artgluck">Дзен</a></nav>
+      </div>
+    </footer>
+  </main>
+  <script>window.REG_URL='';</script>
+  <script src="motion.js" defer></script>
+  <script src="pstage.js" defer></script>
+  <script src="proc.js" defer></script>
+  <script src="ribbon.js" defer></script>
+  <script src="klist.js" defer></script>
+  <script src="team-flow.js" defer></script>
+  <script src="project-flow.js" defer></script>
+  <script src="bg.js" defer></script>
+  <script src="vibe-build.js" defer></script>
+  <script src="about-showcase.js" defer></script>
 </body>
 </html>

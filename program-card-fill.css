@@ -1,0 +1,20 @@
+@media (max-width: 900px) {
+  body #program #pdeck .pcard {
+    background: rgba(33, 16, 12, .48);
+  }
+  body #program #pdeck .pdeck__track {
+    align-items: stretch;
+  }
+  body #program #pdeck .pcard__txt {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  body #program #pdeck .pcard .res {
+    margin-top: auto;
+    padding-top: 14px;
+  }
+  body #program #pdeck {
+    padding-bottom: 0;
+  }
+}

@@ -1,0 +1,38 @@
+.team-flow{position:relative;min-height:clamp(320px,26vw,520px);overflow:hidden;background:transparent;isolation:isolate;container-type:size}
+.tf-scene{position:absolute;left:50%;top:50%;width:min(92cqw,92cqh*600/440);aspect-ratio:600/440;transform:translate(-50%,-50%)}
+.tf-art{width:100%;height:100%;fill:none;font-family:inherit}
+.tf-art path,.tf-art rect,.tf-art circle,.tf-art ellipse{stroke-width:1;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.tf-wire{stroke:rgba(241,233,230,.2)}
+.tf-beam{stroke:rgba(241,233,230,.85);stroke-dasharray:16 110;stroke-dashoffset:20;opacity:0}
+.is-visible .tf-beam.is-current{animation:tf-transfer 3.9s ease both}
+@keyframes tf-transfer{0%,8%{opacity:0;stroke-dashoffset:20}22%,80%{opacity:.85}100%{opacity:0;stroke-dashoffset:-100}}
+.tf-project-back{stroke:rgba(241,233,230,.1);fill:rgba(241,233,230,.018)}
+.tf-project{stroke:rgba(241,233,230,.3);fill:rgba(241,233,230,.045)}
+.tf-divider,.tf-muted{stroke:rgba(241,233,230,.17)}
+.tf-title{fill:rgba(241,233,230,.8);font-size:12px;font-weight:400}
+.tf-plan-base{stroke:rgba(241,233,230,.12)}
+.tf-layer{stroke:rgba(241,233,230,.4);opacity:0;transition:opacity .55s ease,stroke .4s ease}
+.tf-layer.is-present{opacity:1}
+.tf-layer.is-hot{stroke:rgba(241,233,230,.85)}
+.tf-detail{opacity:.5}
+.tf-light-area{fill:rgba(241,233,230,.04);stroke:rgba(241,233,230,.08)}
+.tf-light{fill:rgba(241,233,230,.5);stroke:none}
+.tf-tag{fill:rgba(54,39,33,.9);stroke:rgba(241,233,230,.4)}
+.tf-status{fill:rgba(241,233,230,.8);stroke:none}
+.tf-task-title{fill:rgba(241,233,230,.65);font-size:10px;font-weight:400}
+.tf-task-rail,.tf-agent-rail{stroke:rgba(241,233,230,.1)}
+.tf-task-fill{stroke:rgba(241,233,230,.6)}
+.tf-agent{cursor:pointer;outline:none}
+.tf-agent-face{fill:rgba(241,233,230,.055);stroke:rgba(241,233,230,.24);transition:fill .3s ease,stroke .3s ease}
+.tf-agent-icon{stroke:rgba(241,233,230,.65)}
+.tf-agent-name{fill:rgba(241,233,230,.8);font-size:10.5px;font-weight:400}
+.tf-agent-task{fill:rgba(241,233,230,.4);font-size:9px;font-weight:400}
+.tf-agent-progress{stroke:rgba(241,233,230,.65);stroke-dasharray:100;stroke-dashoffset:100;opacity:0}
+.tf-agent.is-current .tf-agent-face{fill:rgba(241,233,230,.1);stroke:rgba(241,233,230,.6)}
+.tf-agent.is-current .tf-agent-task{fill:rgba(241,233,230,.7)}
+.tf-agent:hover .tf-agent-face,.tf-agent:focus-visible .tf-agent-face{stroke:#f1e9e6;fill:rgba(241,233,230,.13)}
+.is-visible .tf-agent.is-current .tf-agent-progress{animation:tf-progress 3.9s ease both}
+@keyframes tf-progress{0%{opacity:0;stroke-dashoffset:100}15%{opacity:1}100%{opacity:1;stroke-dashoffset:0}}
+@media(max-width:600px){body .system-panel-visual.team-flow{min-height:0;aspect-ratio:600/470}}
+@media(prefers-reduced-motion:reduce){.team-flow *{animation:none!important;transition:none!important}.tf-beam{display:none}}
+
